@@ -1,10 +1,10 @@
 package algeo;
 
-import algeo.modules.ModuleContoh;
+import algeo.modules.Matriks;
 
 public class App {
     public static void main(String[] args) {
-        ModuleContoh m = new ModuleContoh();
+        Matriks m = new Matriks();
         
         System.out.println("Hai");
         m.halo();
