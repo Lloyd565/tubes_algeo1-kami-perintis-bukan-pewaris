@@ -1,5 +1,6 @@
-package algeo.modules;
+package datatypes;
 
+import java.nio.DoubleBuffer;
 import java.util.Scanner;
 
 public class Matrix {
@@ -18,8 +19,9 @@ public class Matrix {
 
     public Matrix()
     {
-        // Membuat matriks berukuran 100 x 100 (masih tentatif)
-        this.matrix = new double[100][100];
+        //Input manual <= 11x11
+        //Input txt <= 1001x1001
+        this.matrix = new double[1001][1001];
         this.rowEff = 0;
         this.colEff = 0;
     }
@@ -28,7 +30,7 @@ public class Matrix {
     {
         if (rowElmts.length != nCol)
         {
-            System.out.println("Jumlah bilangan tidak sesuai banyak kolom, masukkan " + nCol + " buah bilangan.");
+            System.out.println("Jumlah input tidak sesuai banyak kolom, masukkan " + nCol + " buah bilangan.");
             return false;
         }
 
@@ -42,7 +44,7 @@ public class Matrix {
 
         catch (NumberFormatException e)
         {
-            System.out.println("Terdapat input yang tidak valid, mohon ulangi input.");
+            System.out.println("Ada input yang tidak valid. Ulangi input");
             return false;
         }
 
@@ -52,7 +54,7 @@ public class Matrix {
     /* IO */
     public void readMatrix(int mRow, int nCol)
     {
-        // Membaca matriks dari input keyboard user
+        // Membaca matriks dari input user
         this.rowEff = mRow;
         this.colEff = nCol;
 
@@ -120,6 +122,11 @@ public class Matrix {
             }
         }
         return true;
+    }
+
+    public boolean isMatrixEqual(Matrix M1, Matrix M2)
+    {
+        return (M1.rowEff == M2.rowEff && M1.colEff == M2.colEff);
     }
 }
 

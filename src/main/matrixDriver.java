@@ -1,11 +1,12 @@
-import algeo.modules.Matrix;
+package main;
 
+import datatypes.Matrix;
 import java.util.Scanner;
 
 public class matrixDriver {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-        
+
         // Input ukuran matriks
         System.out.print("Masukkan jumlah baris: ");
         int mRow = sc.nextInt();
@@ -34,7 +35,7 @@ public class matrixDriver {
             System.out.println("Matriks adalah matriks identitas.");
         } else {
             System.out.println("Matriks bukan matriks identitas.");
-        }
+        }   
 
         sc.close();
     }
