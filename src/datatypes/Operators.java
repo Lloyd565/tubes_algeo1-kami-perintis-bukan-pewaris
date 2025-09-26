@@ -1,5 +1,4 @@
 package datatypes;
-
 public class Operators {
     /*Operators for matrix*/
     public Matrix multiplyMatrixByX (Matrix M, double x)
