@@ -64,8 +64,77 @@ public class Operators {
         return res;
     }
 
-    public void errorRounding(Matrix M){
-        for (int i =0; i < M.rowEff; i++)
+    public Matrix makeIdentityMatrix(int n)
+    {
+        Matrix identity = new Matrix(n, n);
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                if(i == j){
+                    identity.matrix[i][j] = 1;
+                }
+                else{
+                    identity.matrix[i][j] = 0;
+                }
+            }
+        }
+        return identity;
+    }
+
+    public Matrix removeLastColumn (Matrix M)
+    {
+        //Menghapus kolom terakhir dari sebuah matriks
+        int m = M.rowEff;
+        int n = M.colEff;
+        Matrix res = new Matrix(m, n-1);
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n-1; j++)
+            {
+                res.matrix[i][j] = res.matrix[i][j];
+            }
+        }
+        return res;
+    }
+
+    public Matrix getLastColumn (Matrix M)
+    {
+        //Menghasilkan kolom terakhir dari sebuah matriks
+        Matrix res = new Matrix(M.rowEff, 1);
+        for (int i = 0; i < M.rowEff; i++)
+        {
+            res.matrix[i][0] = M.matrix[i][M.colEff-1];
+        }
+        return res;
+    }
+
+    public Matrix mergeColumn (Matrix M1, Matrix M2)
+    {
+        // Menggabungkan 2 matriks menjadi 1 matriks augmented
+        int m = M1.rowEff;
+        int n1 = M1.colEff;
+        int n2 = M2.colEff;
+        Matrix res = new Matrix(m, n1 + n2);
+
+        for (int i = 0; i < m; i++)
+        {
+            for (int j = 0; j < n1; j++)
+            {
+                res.matrix[i][j] = M1.matrix[i][j];
+            }
+
+            for (int k = 0; k < n2; k++)
+            {
+                res.matrix[i][k + n1] = M2.matrix[i][k];
+            }
+        }
+        return res;
+    }
+
+    public void errorRounding(Matrix M)
+    {
+        for (int i = 0; i < M.rowEff; i++)
         {
             for (int j = 0; j < M.colEff; j++)
             {
