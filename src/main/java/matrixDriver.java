@@ -5,7 +5,7 @@ import java.util.Scanner;
 public class matrixDriver {
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
-
+        
         // Input ukuran matriks
         System.out.print("Masukkan jumlah baris: ");
         int mRow = sc.nextInt();

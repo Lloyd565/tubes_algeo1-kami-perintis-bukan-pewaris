@@ -1,15 +1,15 @@
 package algeo;
 
-import algeo.modules.Matriks;
+// import algeo.modules.Matriks;
 
-public class App {
-    public static void main(String[] args) {
-        Matriks m = new Matriks();
+// public class App {
+//     public static void main(String[] args) {
+//         Matriks m = new Matriks();
         
-        System.out.println("Hai");
-        m.halo();
-    }    
-}
+//         System.out.println("Hai");
+//         m.halo();
+//     }    
+// }
 
 // ====== MAIN GUI EXAMPLE ======
 // Be sure to uncoment the section below and follow the steps written in README
