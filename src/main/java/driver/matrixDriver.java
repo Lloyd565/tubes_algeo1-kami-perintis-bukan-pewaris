@@ -1,7 +1,8 @@
-package main;
+package driver;
+
+import java.util.Scanner;
 
 import datatypes.Matrix;
-import java.util.Scanner;
 
 public class matrixDriver {
     public static void main(String[] args) {
