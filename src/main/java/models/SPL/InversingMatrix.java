@@ -2,7 +2,6 @@ package models.SPL;
 
 import datatypes.*;
 import models.InverseMatrix.AugmentedMethod;
-import models.SPL.GaussJordan;
 
 public class InversingMatrix {
     Operators op = new Operators();
