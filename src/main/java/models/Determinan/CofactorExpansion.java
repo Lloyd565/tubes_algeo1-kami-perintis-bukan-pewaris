@@ -1,0 +1,42 @@
+package models.Determinan;
+import datatypes.Matrix;
+
+public class CofactorExpansion {
+    public Matrix getMinor (Matrix m, int row, int col){
+        Matrix minor = new Matrix (m.rowEff - 1, m.colEff - 1) ;
+        int r = 0 ; 
+        for (int i = 0 ; i < m.rowEff ; i++){
+            if (i == row) continue ;
+            int c = 0 ;
+            for (int j = 0 ; j < m.colEff ; j++){
+                if (j == col) continue ;
+                minor.matrix[r][c] = m.matrix[i][j] ;
+                c++ ;
+            }
+            r++ ;
+        }
+        return minor ;
+    }
+
+    public double cofactorOne (Matrix m, int row, int col){
+        if (m.rowEff == 1 && m.colEff == 1){
+            return 1.00 ;
+        }
+        else {
+            Determinan det = new Determinan() ;
+            Matrix minor = getMinor(m, row, col) ;
+            double detMinor = det.determinanOBE(minor) ;
+            return Math.pow(-1, row + col) * detMinor ;
+        }
+    }
+
+    public Matrix cofactorExpansion (Matrix m){
+        Matrix cofactor = new Matrix (m.rowEff, m.colEff) ;
+        for (int i = 0 ; i < m.rowEff ; i++){
+            for (int j = 0 ; j < m.colEff ; j++){
+                cofactor.matrix[i][j] = cofactorOne(m, i, j) ;
+            }
+        }
+        return cofactor ;
+    }
+}
