@@ -12,7 +12,7 @@ public class AdjoinMatrix {
     public Matrix adjointMatrix(Matrix m){
         CofactorExpansion cofactorExpansion = new CofactorExpansion();
         Operators op = new Operators();
-        Matrix adjoint = cofactorExpansion.cofactorExpansion(m);
+        Matrix adjoint = cofactorExpansion.cofactorMatrix(m);
         adjoint = op.transposeMatrix(adjoint);
         return adjoint;
     }
