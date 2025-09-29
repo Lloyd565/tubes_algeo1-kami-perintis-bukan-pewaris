@@ -32,6 +32,7 @@ public class Gauss {
 
             for (int k = i + 1; k < res.rowEff; k++) {
                 double factor = res.matrix[k][i] / res.matrix[i][i];
+                System.out.println("Mengurangi baris " + k + " dengan " + factor + " kali baris " + i);
                 res = obe.subMultiplyRow(res, k, i, factor);
             }
         }
