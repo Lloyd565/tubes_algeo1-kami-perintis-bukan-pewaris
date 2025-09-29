@@ -35,7 +35,7 @@
             <artifactId>exec-maven-plugin</artifactId>
             <version>3.1.0</version>
             <configuration>
-                <mainClass>models.Determinan.driver.DriverDet</mainClass>
+                <mainClass>models.Interpolasi.driver.driverPolinomial</mainClass>
             </configuration>
         </plugin>
 
