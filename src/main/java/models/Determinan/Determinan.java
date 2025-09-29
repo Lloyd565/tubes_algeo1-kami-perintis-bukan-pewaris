@@ -21,6 +21,11 @@ public class Determinan {
             det *= hasilFormat.getHasilMatrix().matrix[i][i];
         }
         det = det * sign ;
+
+        // Mengatasi -0.0 
+        if (det == -0.0) {
+            det = 0.0;
+        }
         return det;
     }
 }

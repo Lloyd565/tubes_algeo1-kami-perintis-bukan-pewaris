@@ -26,6 +26,9 @@ public class Gauss {
                 System.out.println("Menukar baris " + i + " dengan baris " + rowMax + " dan kolom " + i);
                 countSwitch ++;
             }
+            if (res.matrix[i][i] == 0) {
+                continue;
+            }
             for (int k = i + 1;k< res.rowEff; k++){
                 double factor = res.matrix[k][i] / res.matrix[i][i];
                 res = obe.subMultiplyRow(res, k, i, factor);
