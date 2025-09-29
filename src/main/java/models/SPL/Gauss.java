@@ -9,40 +9,33 @@ public class Gauss {
         Operators op = new Operators();
         OBE obe = new OBE();
         Matrix res = op.copyMatrix(matrix);
-        int countSwitch = 0;
-
-        for (int i = 0; i < res.rowEff; i++) {
+        int countMultiply=0 ;
+        int countSwitch = 0 ;
+        double[] multiplierList = new double[res.rowEff];
+        for (int i = 0; i < res.rowEff ; i++) {
             int rowMax = i;
+            double maxEl = Math.abs(res.matrix[i][i]);
             for (int k = i + 1; k < res.rowEff; k++) {
-                if (Math.abs(res.matrix[k][i]) > Math.abs(res.matrix[rowMax][i])) {
-                    rowMax = k;
+                if(Math.abs(res.matrix[k][i]) > maxEl) {
+                maxEl = Math.abs(res.matrix[k][i]);
+                rowMax = k;
                 }
             }
-
             if (rowMax != i) {
                 res = obe.swapRows(res, i, rowMax);
-                countSwitch++;
-                System.out.println("Menukar baris " + i + " dengan baris " + rowMax);
+                System.out.println("Menukar baris " + i + " dengan baris " + rowMax + " dan kolom " + i);
+                countSwitch ++;
             }
-
-
-            if (res.matrix[i][i] == 0) {
-                continue;
-            }
-
-            for (int k = i + 1; k < res.rowEff; k++) {
+            for (int k = i + 1;k< res.rowEff; k++){
                 double factor = res.matrix[k][i] / res.matrix[i][i];
-                System.out.println("Mengurangi baris " + k + " dengan " + factor + " kali baris " + i);
                 res = obe.subMultiplyRow(res, k, i, factor);
+                System.out.println("Mengurangi baris " + k + " dengan baris " + i + " dikali " + factor + " pada kolom " + i);
             }
         }
-
-
-        return new FormatOBEGauss(res, null, countSwitch, 0);
+        return new FormatOBEGauss(res,multiplierList,countSwitch,countMultiply);
     }
     public double[] backwardSubstitution(Matrix matrix) {
         Operators op = new Operators();
-        OBE obe = new OBE();
         Matrix res = op.copyMatrix(matrix);
         double[] solutions = new double[res.rowEff];
         for (int i = res.rowEff - 1; i >= 0; i--) {
@@ -56,7 +49,6 @@ public class Gauss {
 
     public double[] gaussMethod(Matrix matrix)  {
         Operators op = new Operators();
-        OBE obe = new OBE();
         Matrix res = op.copyMatrix(matrix);
         double[] solutions = new double[res.rowEff];
         FormatOBEGauss hasil = forwardElimination(res);
