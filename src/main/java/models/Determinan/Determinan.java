@@ -7,6 +7,7 @@ public class Determinan {
         Gauss gauss = new Gauss();
         FormatOBEGauss hasilFormat = new FormatOBEGauss(matrix, new double[matrix.rowEff], 0,0);
         hasilFormat = gauss.forwardElimination(matrix);
+        Matrix resultMatrix = hasilFormat.getHasilMatrix();
         double divider;
         double sign;
         // Menghitung determinan dari matriks segitiga atas
@@ -26,9 +27,12 @@ public class Determinan {
         else {
             sign = -1;
         }
-        // Matriks yang sudah selalu punya leading 1
+        // Cari determinan matriks segitiga atas
         double det = 1;
-        det = det * sign / divider;
+        for (int i = 0; i < hasilFormat.getHasilMatrix().rowEff; i++) {
+            det *= hasilFormat.getHasilMatrix().matrix[i][i];
+        }
+        det = det * sign ;
 
         return det;
     }
