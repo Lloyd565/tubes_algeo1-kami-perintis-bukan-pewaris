@@ -3,7 +3,8 @@ import datatypes.Matrix;
 import datatypes.Operators;
 import models.Determinan.CofactorExpansion;
 
-public class AdjoinMatrix {
+
+public class AdjointMatrix {
     /*
     INVERSE MATRIX 
     inverseMatrix(m) mengembalikan matriks balikan dari m, dengan m adalah matriks persegi
@@ -16,5 +17,14 @@ public class AdjoinMatrix {
         adjoint = op.transposeMatrix(adjoint);
         return adjoint;
     }
-    
+
+    public Matrix inverseMatrix (Matrix m){
+        CofactorExpansion cofactorExpansion = new CofactorExpansion();
+        Operators op = new Operators() ;
+        Matrix adjoint = adjointMatrix(m) ;
+        Double det = cofactorExpansion.cofactorExpansion(m) ;
+        Matrix inverse = op.multiplyMatrixByX(adjoint, 1/det) ;
+
+        return inverse ;
+    }
 }
