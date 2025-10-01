@@ -6,7 +6,7 @@ import models.InverseMatrix.AdjointMatrix;
 
 
 public class PolynomialRegression {
-    /*PR
+    /*TO-DO LIST
      * CONTROLLER
      * - (1) Buat fungsi menerima titik sampel dan derajat pangkat sesuai dengan arahan di petunjuk yang menerima 
      * - (2) Buat fungsi yang memparsing pembacaan file/inputan user (yaitu fungsi (1)) menjadi matriks koefisien X dan matriks konstanta b 
