@@ -11,44 +11,48 @@ import java.util.List;
 import java.util.Scanner;
 
 public class driverPolynomialRegression {
+    
     public static void main(String[] args) {
+        RegresiController rc = new RegresiController();
+        MonomialHelper mh = new MonomialHelper();
+
         try {
-            // === 1. Baca file input ===
+            //Baca file input
             String filename = "test/PolynomialRegression/regresi_input.txt";
-            ParsedData data = RegresiController.parseFile(filename);
+            ParsedData data = rc.parseFile(filename);
 
-            // === 2. Bangun matriks X ===
-            List<int[]> basis = MonomialHelper.generateMonomials(data.M.colEff, data.degree);
-            Matrix X = RegresiController.buildMatrixX(data.M, data.degree);
+            //Bangun matriks X
+            List<int[]> basis = mh.generateMonomials(data.M.colEff, data.degree);
+            Matrix X = rc.buildMatrixX(data.M, data.degree);
 
-            // === 3. Hitung koefisien ===
+            //Hitung koefisien
             PolynomialRegression pr = new PolynomialRegression();
             Matrix a = pr.PolynomRegCoff(X, data.b);
 
-            // === 4. Ambil hasil koefisien ke array double ===
+            //Ambil hasil koefisien ke array double
             double[] coeffs = new double[a.rowEff];
             for (int i = 0; i < a.rowEff; i++) {
                 coeffs[i] = a.matrix[i][0];
             }
 
-            // === 5. Bangun persamaan regresi ===
+            //5. Bangun persamaan regresi
             String[] vars = new String[data.M.colEff];
             for (int i = 0; i < vars.length; i++) vars[i] = "x" + (i+1);
 
-            String equation = RegresiController.buildEquation(coeffs, basis, vars);
+            String equation = rc.buildEquation(coeffs, basis, vars);
 
-            // === 6. Tampilkan ke layar ===
+            // Tampilin ke layar
             System.out.println("Persamaan regresi:");
             System.out.println("y = " + equation);
 
             // === 7. Simpan ke file output ===
             try (FileWriter fw = new FileWriter("test/PolynomialRegression/regresi_output.txt")) {
-                fw.write("Input data (n=" + data.M.rowEff + ", k=" + data.M.colEff + ", degree=" + data.degree + ")\n");
+                fw.write("Input data (n = " + data.M.rowEff + ", k = " + data.M.colEff + ", degree = " + data.degree + ")\n");
                 fw.write("Persamaan regresi:\n");
                 fw.write("y = " + equation + "\n");
             }
 
-            System.out.println("\nHasil juga disimpan ke regresi_output.txt");
+            System.out.println("\nHasil sudah disimpan ke regresi_output.txt");
 
             // === 8. Opsional: prediksi nilai baru ===
             Scanner input = new Scanner(System.in);

@@ -12,12 +12,13 @@ import java.util.List;
 
 
 public class RegresiController {
+    MonomialHelper mh = new MonomialHelper();
 
-    public static Matrix buildMatrixX (Matrix M, int degree){
+    public Matrix buildMatrixX (Matrix M, int degree){
         int n = M.rowEff;
         int k = M.colEff;
 
-        List<int[]> exps = MonomialHelper.generateMonomials(k, degree);
+        List<int[]> exps = mh.generateMonomials(k, degree);
         int p = exps.size();
 
         Matrix X = new Matrix(n,p);
@@ -35,13 +36,13 @@ public class RegresiController {
         return X;
     }
 
-    public static class ParsedData {
+    public class ParsedData {
         public Matrix M;      // variabel independen
         public Matrix b;      // variabel dependen
         public int degree;    // derajat polinomial
     }
 
-    public static ParsedData parseFile(String filename) throws IOException {
+    public ParsedData parseFile(String filename) throws IOException {
         List<double[]> rows = new ArrayList<>();
         int degree = 0;
 
@@ -84,7 +85,7 @@ public class RegresiController {
         return result;
     }
 
-    public static String buildEquation(double[] coeffs, List<int[]> basis, String[] vars) {
+    public String buildEquation(double[] coeffs, List<int[]> basis, String[] vars) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < coeffs.length; i++) {
             double c = coeffs[i];

@@ -6,8 +6,6 @@ import models.InverseMatrix.AdjointMatrix;
 import java.util.*;
 
 public class PolynomialRegression {
-    private double[]coeffs;
-    private List<int[]> basis;
     /*TO-DO LIST
      * CONTROLLER
      * - (1) Buat fungsi menerima titik sampel dan derajat pangkat sesuai dengan arahan di petunjuk yang menerima 
