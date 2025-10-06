@@ -25,6 +25,7 @@ public class AdjointMatrix {
         Double det = cofactorExpansion.cofactorExpansion(m) ;
         Matrix inverse = op.multiplyMatrixByX(adjoint, 1/det) ;
 
+        op.errorRounding(inverse);
         return inverse ;
     }
 }
