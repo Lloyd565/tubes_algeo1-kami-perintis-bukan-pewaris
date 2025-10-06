@@ -3,12 +3,12 @@ package controller;
 import java.util.Scanner;
 import GUI.MatrixCalculatorApp;
 import datatypes.Matrix;
-import models.Interpolasi.BezierUtils;
+import models.Interpolasi.BezierInterpolation;
 import models.Interpolasi.Polinomial;
 
 public class InterpolasiController {
     public Scanner input = new Scanner(System.in);
-    public BezierUtils bu = new BezierUtils();
+    public BezierInterpolation bi = new BezierInterpolation();
 
     public Matrix[]  calculateInterpolasi(Matrix points, double predictX) {
         Polinomial polinomial = new Polinomial();
@@ -17,7 +17,7 @@ public class InterpolasiController {
             Matrix[] result = polinomial.interpolasiPolinomial(points, predictX);
             return result;
         } else if (predictX == Double.NaN) { {
-            Matrix[] result = bu.getControlPoints(points);
+            Matrix[] result = bi.getControlPoints(points);
             return result;
             }
         }

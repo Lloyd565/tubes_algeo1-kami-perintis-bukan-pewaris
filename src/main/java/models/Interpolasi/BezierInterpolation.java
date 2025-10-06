@@ -4,7 +4,7 @@ import datatypes.Matrix;
 import datatypes.Operators;
 import models.SPL.GaussJordan;
 
-public class BezierUtils {
+public class BezierInterpolation {
     public Operators op = new Operators();
     public GaussJordan gj = new GaussJordan();
 
