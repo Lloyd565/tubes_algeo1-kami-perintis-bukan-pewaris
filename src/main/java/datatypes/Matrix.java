@@ -9,6 +9,28 @@ public class Matrix {
     public int colEff;
     public double [] [] matrix;
 
+    public int getRowCount()
+    {
+        return this.rowEff;
+    }
+
+    public int getColCount()
+    {
+        return this.colEff;
+    }
+
+    public void setElmt(int row, int col, double val)
+    {
+        if (row >= 0 && row < this.rowEff && col >= 0 && col < this.colEff)
+        {
+            this.matrix[row][col] = val;
+        }
+        else
+        {
+            System.out.println("Error: Indeks di luar batas matrix.");
+        }
+    }
+
     /*Konstruktor*/
     public Matrix (int mRow, int nCol)
     {
