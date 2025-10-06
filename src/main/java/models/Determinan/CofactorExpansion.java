@@ -30,13 +30,6 @@ public class CofactorExpansion {
         }
     }
     
-    public Double cofactorExpansion (Matrix m){
-        Double det = 0.00 ;
-        for (int j = 0 ; j < m.colEff ; j++){
-            det += m.matrix[0][j] * cofactorOne(m, 0, j) ;
-        }
-        return det ;
-    }
 
     public Matrix cofactorMatrix (Matrix m){
         Matrix cofactor = new Matrix (m.rowEff, m.colEff) ;

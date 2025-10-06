@@ -2,6 +2,7 @@ package models.InverseMatrix;
 import datatypes.Matrix;
 import datatypes.Operators;
 import models.Determinan.CofactorExpansion;
+import models.Determinan.Determinan ;
 
 
 public class AdjointMatrix {
@@ -19,10 +20,10 @@ public class AdjointMatrix {
     }
 
     public Matrix inverseMatrix (Matrix m){
-        CofactorExpansion cofactorExpansion = new CofactorExpansion();
+        Determinan determinan = new Determinan() ; 
         Operators op = new Operators() ;
         Matrix adjoint = adjointMatrix(m) ;
-        Double det = cofactorExpansion.cofactorExpansion(m) ;
+        Double det = determinan.cofactorExpansion(m) ;
         Matrix inverse = op.multiplyMatrixByX(adjoint, 1/det) ;
 
         return inverse ;

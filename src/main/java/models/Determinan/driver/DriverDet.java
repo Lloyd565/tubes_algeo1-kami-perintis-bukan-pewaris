@@ -1,10 +1,9 @@
 package models.Determinan.driver;
 import datatypes.Matrix;
-import models.Determinan.CofactorExpansion;
 import models.Determinan.Determinan;
 public class DriverDet {
     public static void main(String[] args) {
-        CofactorExpansion detCof = new CofactorExpansion();
+        Determinan detCof = new Determinan();
         Determinan detOBE = new Determinan();
 
         Matrix matrix = new Matrix(5,5 );
