@@ -1,12 +1,11 @@
 package controller;
-import javafx.scene.control.TextField;
 import datatypes.Matrix;
-import models.Determinan.CofactorExpansion;
+import javafx.scene.control.TextField;
 import models.Determinan.Determinan;
 
 public class MatrixController {
     private MatrixModel model;
-    private CofactorExpansion caraKofaktor = new CofactorExpansion();
+    private Determinan caraKofaktor = new Determinan();
     // OBE
     private Determinan caraOBE = new Determinan();
 

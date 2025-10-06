@@ -28,4 +28,13 @@ public class Determinan {
         }
         return det;
     }
+
+    public Double cofactorExpansion (Matrix m){
+        Double det = 0.00 ;
+        CofactorExpansion ce = new CofactorExpansion() ;
+        for (int j = 0 ; j < m.colEff ; j++){
+            det += m.matrix[0][j] * ce.cofactorOne(m, 0, j) ;
+        }
+        return det ;
+    }
 }
