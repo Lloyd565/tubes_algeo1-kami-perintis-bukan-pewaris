@@ -146,9 +146,21 @@ public class Matrix {
         return true;
     }
 
-    public boolean isMatrixEqual(Matrix M1, Matrix M2)
-    {
+    public Boolean isMatrixEqual(Matrix M1, Matrix M2) {
         return (M1.rowEff == M2.rowEff && M1.colEff == M2.colEff);
+    }
+
+    public Boolean isMatrixZero (Matrix M) {
+        int m = M.rowEff;
+        int n = M.colEff;
+        for (int i = 0; i < m; i++) {
+            for (int j = 0; j < n; j++) {
+                if (M.matrix[i][j] != 0) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }
 
