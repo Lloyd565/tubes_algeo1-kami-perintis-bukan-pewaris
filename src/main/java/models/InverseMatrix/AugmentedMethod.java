@@ -7,7 +7,7 @@ public class AugmentedMethod {
     Operators op = new Operators();
     GaussJordan gj = new GaussJordan();
 
-    public Matrix InverseMethod (Matrix M)
+    public Matrix InverseMatrix (Matrix M)
     {
         int m = M.rowEff;
         Matrix augmented = new Matrix(m, 2*m);

@@ -10,7 +10,7 @@ public class InversController {
         if (method.equals("Adjoint")) {
             return adjointMatrix.inverseMatrix(matrix);
         } else if (method.equals("Gauss-Jordan")) {
-            return augmentedMethod.InverseMethod(matrix);
+            return augmentedMethod.InverseMatrix(matrix);
         }
         else {
             throw new IllegalArgumentException("Metode invers tidak dikenal: " + method);
