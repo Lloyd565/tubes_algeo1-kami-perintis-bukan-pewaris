@@ -21,8 +21,6 @@ public class GaussJordan {
         FormatOBEGauss hasilFormat = g.forwardElimination(matrix);
         Matrix res = hasilFormat.getHasilMatrix();
         res = backwardElimination(res);
-        Operators op = new Operators();
-        OBE obe = new OBE();
         
         return res;
     }

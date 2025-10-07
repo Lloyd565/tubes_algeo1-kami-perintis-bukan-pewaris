@@ -20,8 +20,6 @@ import javafx.application.Platform;
 
 import java.io.PrintStream;
 import java.util.Arrays;
-import java.util.function.Consumer;
-
 // Import Controller dan Model (Asumsi file-file ini ada)
 import controller.InversController;
 import controller.MatrixController;
@@ -60,7 +58,7 @@ public class MatrixCalculatorApp extends Application {
     private String currentFeature = "Determinan"; 
     private String detMethod = "Kofaktor";
     private String invMethod = "Adjoint";
-    private String interMethod = "Polinomial";
+    private String interMethod = "Polinomial"; // Default Polinomial
     private HBox methodButtonBox = new HBox(10); 
 
     private Stage primaryStage;
@@ -72,7 +70,8 @@ public class MatrixCalculatorApp extends Application {
         private TextArea output;
 
         public ConsoleRedirector(TextArea output) {
-            super(System.out);
+            // Memastikan output stream asli tetap dipanggil (System.out)
+            super(System.out); 
             this.output = output;
         }
 
@@ -82,6 +81,8 @@ public class MatrixCalculatorApp extends Application {
             
             // Pembaruan UI HARUS di JavaFX Application Thread
             Platform.runLater(() -> {
+                // Menghindari duplikasi output ke konsol asli
+                // super.write(buf, off, len); 
                 output.appendText(text);
             });
         }
@@ -126,13 +127,15 @@ public class MatrixCalculatorApp extends Application {
         btnAdjoint.setOnAction(e -> { invMethod = "Adjoint"; updateView(); });
         btnGaussJordan.setOnAction(e -> { invMethod = "Gauss-Jordan"; updateView(); });
         
-        // Inter Tombol
+        // Inter Tombol (Menambahkan Lagrange)
         Button btnPolinomial = new Button("Polinomial");
+        Button btnLagrange = new Button("Lagrange"); // Ditambahkan
         Button btnBezier = new Button("Bezier");
         btnPolinomial.setOnAction(e -> { interMethod = "Polinomial"; updateView(); });
+        btnLagrange.setOnAction(e -> { interMethod = "Lagrange"; updateView(); }); // Ditambahkan Aksi
         btnBezier.setOnAction(e -> { interMethod = "Bezier"; updateView(); });
         
-        methodButtonBox.getChildren().addAll(btnKofaktor, btnOBE, btnAdjoint, btnGaussJordan, btnPolinomial, btnBezier);
+        methodButtonBox.getChildren().addAll(btnKofaktor, btnOBE, btnAdjoint, btnGaussJordan, btnPolinomial, btnLagrange, btnBezier);
     }
 
     private String getSelectedMethod() {
@@ -174,7 +177,8 @@ public class MatrixCalculatorApp extends Application {
         }
         
         // 3. Kontrol Visibilitas Input X Prediksi
-        boolean showPredictX = currentFeature.equals("Interpolasi") && !selectedMethod.equals("Bezier");
+        boolean showPredictX = currentFeature.equals("Interpolasi") && 
+                               !selectedMethod.equals("Bezier"); // Kunci untuk Bezier
         predictXInput.setVisible(showPredictX);
         predictXInput.setManaged(showPredictX);
         predictXLabel.setVisible(showPredictX);
@@ -319,7 +323,6 @@ public class MatrixCalculatorApp extends Application {
 
     // 5. Utility untuk Hasil (Tanpa perubahan)
     private GridPane createSingleResultGrid(String title, double value) {
-        // ... (Kode sama untuk menampilkan hasil single value)
         GridPane resultGrid = new GridPane();
         resultGrid.setVgap(10);
         resultGrid.setHgap(10);
@@ -332,7 +335,6 @@ public class MatrixCalculatorApp extends Application {
     }
     
     private GridPane createResultMatrixGrid(double[][] result) {
-        // ... (Kode sama untuk menampilkan hasil matriks)
         GridPane resultGrid = new GridPane();
         resultGrid.setVgap(5);
         resultGrid.setHgap(5);
@@ -362,7 +364,7 @@ public class MatrixCalculatorApp extends Application {
     }
 
 
-    // 6. Logika Perhitungan
+    // 6. Logika Perhitungan (Revisi minor untuk Interpolasi)
     private void handleCalculate() {
         logArea.clear(); // HAPUS LOG LAMA SEBELUM PERHITUNGAN BARU DIMULAI
         
@@ -434,7 +436,7 @@ public class MatrixCalculatorApp extends Application {
                         return; 
                     }
                     
-                    System.out.printf("Determinan Matriks %.4f ≠ 0. Melanjutkan perhitungan invers.\n",detMatrix);                    
+                    System.out.printf("Determinan Matriks %.4f ≠ 0. Melanjutkan perhitungan invers.\n",detMatrix);
                     Matrix inversResult = controllerInverse.calculateInverse(inputMatrix, selectedMethod);
                     
                     // Perlu pengecekan hasil null dari controller (jika controller tidak melempar exception)
@@ -455,33 +457,45 @@ public class MatrixCalculatorApp extends Application {
                     }
                     
                     double predictX = Double.NaN;
-                    if (!selectedMethod.equals("Bezier")) {
+                    // Logika untuk Interpolasi Non-Bezier (Polinomial, Lagrange)
+                    if (!selectedMethod.equals("Bezier")) { 
+                        if (predictXInput.getText().trim().isEmpty()) {
+                            showErrorDialog("Input X Prediksi Kosong", "Masukkan nilai X yang ingin diprediksi.");
+                            return;
+                        }
                         predictX = Double.parseDouble(predictXInput.getText());
                         System.out.println("Nilai X Prediksi: " + predictX);
+                    } else {
+                        System.out.println("Menghitung Titik Kontrol Bezier (tidak memerlukan X Prediksi).");
                     }
 
-                    Matrix[] interpolasiResult = interpolasiController.calculateInterpolasi(inputMatrix, predictX);
+                    // Diasumsikan controller.calculateInterpolasi menerima NaN atau nilai valid
+                    Matrix interpolasiResult = interpolasiController.calculateInterpolasi(inputMatrix, predictX);
                     
-                    // ... (Logika tampilan hasil interpolasi sama) ...
+                    // --- PENANGANAN BEZIER ---
                     if (selectedMethod.equals("Bezier")) {
-                        GridPane bResult = createResultMatrixGrid(interpolasiResult[0].matrix);
-                        setupResultScene(bResult, resultTitle + " (Bezier)");
-                    } else {
-                        // ... (Tampilan Polinomial/Lagrange) ...
-                        Matrix koefisienMatrix = interpolasiResult[0]; 
-                        double predictedY = interpolasiResult[0].matrix[0][0]; 
-                        
+                        // Bezier menghasilkan matriks Titik Kontrol
+                        GridPane bResult = createResultMatrixGrid(interpolasiResult.matrix);
+                        setupResultScene(bResult, resultTitle + " (Bezier - Titik Kontrol)");
+                    } 
+                    // --- PENANGANAN POLINOMIAL / LAGRANGE ---
+                    else {
+                        // Polinomial/Lagrange menghasilkan matriks [Koefisien] dan prediksi Y
+                        // Hasil dari controller diasumsikan berisi koefisien di kolom 0, dan prediksi Y di result.matrix[0][1]
+                        Matrix koefisienMatrix = interpolasiResult; 
+                        double predictedY = interpolasiResult.matrix[0][1]; 
                         GridPane mainResultGrid = new GridPane();
                         mainResultGrid.setVgap(10);
                         mainResultGrid.setPadding(new Insets(10));
                         mainResultGrid.setAlignment(Pos.CENTER);
                         
+                        // Menampilkan Koefisien
                         mainResultGrid.add(new Label("Koefisien Polinomial:"), 0, 0);
                         mainResultGrid.add(createResultMatrixGrid(koefisienMatrix.matrix), 0, 1);
                         
+                        // Menampilkan Prediksi Y
                         mainResultGrid.add(new Label("Hasil Prediksi:"), 0, 2);
                         mainResultGrid.add(createSingleResultGrid("Y untuk X=" + predictX, predictedY), 0, 3);
-                        
                         setupResultScene(mainResultGrid, resultTitle + " (" + selectedMethod + ")");
                     }
                     break;
@@ -492,16 +506,17 @@ public class MatrixCalculatorApp extends Application {
             System.out.println("==================================================");
             System.out.println("Perhitungan Selesai.");
         } catch (NumberFormatException e) {
+             System.out.println("Error: Input prediksi X harus berupa angka.");
              showErrorDialog("Input Angka Invalid", "Error: Input prediksi X harus berupa angka.");
         } catch (Exception e) {
             System.out.println("Gagal Menghitung: " + e.getMessage());
-            showErrorDialog("Gagal Menghitung", "Gagal menghitung operasi " + selectedOperation + ": " + e.getMessage());
+            e.printStackTrace(System.out); // Cetak stack trace ke log area
+            showErrorDialog("Gagal Menghitung", "Gagal menghitung operasi " + selectedOperation + ". Detail di Log Area.");
         }
     }
     
     // Utility Parsing Matriks (Tanpa perubahan)
     private double[][] parseMatrixInput(String text) throws NumberFormatException, IllegalArgumentException {
-        // ... (Kode sama untuk parsing matriks)
         String cleanedText = text.trim();
         if (cleanedText.isEmpty()) {
             throw new IllegalArgumentException("Input matriks tidak boleh kosong.");
@@ -524,12 +539,16 @@ public class MatrixCalculatorApp extends Application {
                 numCols = elements.length;
                 matrixData[i] = new double[numCols];
             } else if (elements.length != numCols) {
-                throw new IllegalArgumentException("Jumlah kolom tidak konsisten antar baris.");
+                throw new IllegalArgumentException("Jumlah kolom tidak konsisten antar baris. Baris " + (i + 1) + " memiliki " + elements.length + " kolom, seharusnya " + numCols + ".");
             } else {
                 matrixData[i] = new double[numCols];
             }
             
             for (int j = 0; j < numCols; j++) {
+                // Tambahkan penanganan untuk string kosong jika split menghasilkan lebih dari yang diharapkan
+                if(elements[j].isEmpty()) {
+                     throw new NumberFormatException("Elemen matriks kosong atau terdapat spasi berlebih.");
+                }
                 matrixData[i][j] = Double.parseDouble(elements[j]);
             }
         }
@@ -538,7 +557,6 @@ public class MatrixCalculatorApp extends Application {
 
     // Utility Error Handling (Tanpa perubahan)
     private void showErrorDialog(String title, String message) {
-        // ... (Kode sama untuk menampilkan dialog error)
         Stage errorStage = new Stage();
         VBox errorLayout = new VBox(15, new Label(message), new Button("OK"));
         errorLayout.setAlignment(Pos.CENTER);

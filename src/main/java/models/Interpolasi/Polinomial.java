@@ -2,7 +2,7 @@ package models.Interpolasi;
 import datatypes.Matrix;
 import models.SPL.Gauss;
 public class Polinomial {
-    public Matrix[] interpolasiPolinomial(Matrix points, Double predictX){
+    public Matrix interpolasiPolinomial(Matrix points, Double predictX){
         int n = points.rowEff;
         Matrix augmentedMatrix = new Matrix(n, n + 1);
         for(int i = 0; i < n;i++){
@@ -24,9 +24,10 @@ public class Polinomial {
         for(int i = 0; i < n; i++){
             result += coefficients[i] * Math.pow(predictX, i);
         }
-        Matrix resultMatrix = new Matrix(1, 1);
-        resultMatrix.matrix[0][0] = result;
-        return new Matrix[]{resultMatrix};
+        Matrix resultMatrix = new Matrix(1,2);
+        resultMatrix.matrix[0][0] = predictX;
+        resultMatrix.matrix[0][1]= result;
+        return resultMatrix;
     }
     
 }

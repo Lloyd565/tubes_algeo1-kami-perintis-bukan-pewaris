@@ -37,17 +37,4 @@ public class MatrixController {
             throw new IllegalArgumentException("Metode determinan tidak dikenal: " + method);
         }
     }
-
-    private double[][] getMinor(double[][] matrix, int row, int col) {
-        double[][] minor = new double[matrix.length - 1][matrix[0].length - 1];
-        for (int i = 0; i < matrix.length; i++) {
-            for (int j = 0; j < matrix[0].length; j++) {
-                if (i != row && j != col) {
-                    minor[i < row ? i : i - 1][j < col ? j : j - 1] = matrix[i][j];
-                }
-            }
-        }
-        return minor;
-    }
-
 }

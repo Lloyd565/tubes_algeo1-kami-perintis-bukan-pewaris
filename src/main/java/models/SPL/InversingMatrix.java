@@ -22,7 +22,7 @@ public class InversingMatrix {
         }
         else
         {
-            M1 = inv.InverseMethod(M1);
+            M1 = inv.InverseMatrix(M1);
             M2 = op.multiplyMatrix(M1, M2);
         }
 
