@@ -27,7 +27,6 @@ public class MatrixModel {
                         matrix.matrix[i][j] = Double.parseDouble(text); 
                     }
                 } catch (NumberFormatException e) {
-                    // Jika input tidak valid, set ke 0
                     matrix.matrix[i][j] = 0;
                 }
             }
@@ -37,6 +36,15 @@ public class MatrixModel {
     // Menampilkan matriks
     public double[][] getMatrix() {
         return matrix.matrix;
+    }
+    public double setMatrixData(int i, int j, double value) {
+        return matrix.matrix[i][j] = value;
+    }
+    public void setMatrixData(double[][] data) {
+        this.rows = data.length;
+        this.cols = data[0].length;
+        this.matrix = new Matrix(this.rows, this.cols);
+        this.matrix.matrix = data;
     }
 }
 
