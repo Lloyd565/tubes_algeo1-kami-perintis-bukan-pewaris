@@ -4,7 +4,7 @@ import javafx.scene.control.TextField;
 import models.Determinan.Determinan;
 
 public class MatrixController {
-    private MatrixModel model;
+    public MatrixModel model;
     private Determinan caraKofaktor = new Determinan();
     // OBE
     private Determinan caraOBE = new Determinan();
