@@ -1,6 +1,7 @@
 package controller;
 import javafx.scene.control.TextField;
 import datatypes.Matrix;
+import helpers.IOHelper;
 
 public class MatrixModel {
 
@@ -16,21 +17,38 @@ public class MatrixModel {
 
     // Mengonversi input dari TextField menjadi matriks
     public void setMatrixFromTextFields(TextField[][] matrixFields) {
+        IOHelper io = new IOHelper();
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < cols; j++) {
-                String text = matrixFields[i][j].getText().trim(); // Ambil teks dan hilangkan spasi
+                String text = matrixFields[i][j].getText().trim();
 
                 try {
                     if (text.isEmpty()) {
-                        matrix.matrix[i][j] = 0; // Jika input kosong, set ke 0
+                        matrix.matrix[i][j] = 0;
                     } else {
-                        matrix.matrix[i][j] = Double.parseDouble(text); 
+                        matrix.matrix[i][j] = io.parseToDouble(text);
                     }
                 } catch (NumberFormatException e) {
+                    System.out.println("Input tidak valid pada [" + i + "," + j + "]: " + text);
                     matrix.matrix[i][j] = 0;
                 }
-            }
         }
+    }
+        // for (int i = 0; i < rows; i++) {
+        //     for (int j = 0; j < cols; j++) {
+        //         String text = matrixFields[i][j].getText().trim(); // Ambil teks dan hilangkan spasi
+
+        //         try {
+        //             if (text.isEmpty()) {
+        //                 matrix.matrix[i][j] = 0; // Jika input kosong, set ke 0
+        //             } else {
+        //                 matrix.matrix[i][j] = Double.parseDouble(text); 
+        //             }
+        //         } catch (NumberFormatException e) {
+        //             matrix.matrix[i][j] = 0;
+        //         }
+        //     }
+        // }
     }
 
     // Menampilkan matriks

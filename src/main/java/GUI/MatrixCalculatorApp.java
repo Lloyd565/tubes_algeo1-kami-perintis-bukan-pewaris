@@ -9,6 +9,7 @@ import controller.MatrixModel;
 import controller.InterpolasiController;
 import controller.RegresiController;
 import controller.SPLController;
+import helpers.IOHelper;
 
 public class MatrixCalculatorApp extends Application {
 
@@ -23,6 +24,7 @@ public class MatrixCalculatorApp extends Application {
         InterpolasiController interpolasiController = new InterpolasiController();
         RegresiController regresiController = new RegresiController();
         SPLController splController = new SPLController();
+        IOHelper ioHelper = new IOHelper();
 
         //Inisialisasi view
         MainLayout view = new MainLayout();
@@ -34,7 +36,8 @@ public class MatrixCalculatorApp extends Application {
             controllerInverse, 
             interpolasiController, 
             regresiController, 
-            splController
+            splController,
+            ioHelper
         );
 
         // wrting

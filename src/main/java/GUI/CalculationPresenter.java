@@ -17,6 +17,7 @@ import controller.SPLController;
 import controller.SPLController.SPLSolution; 
 import controller.MatrixModel;
 import datatypes.Matrix;
+import helpers.IOHelper;
 
 public class CalculationPresenter {
     // Usestate (anjay)
@@ -33,6 +34,7 @@ public class CalculationPresenter {
     private final InterpolasiController interpolasiController; 
     private final RegresiController regresiController; 
     private final SPLController splController; 
+    private final IOHelper ioHelper;
 
     public CalculationPresenter(
         MainLayout view, 
@@ -40,7 +42,8 @@ public class CalculationPresenter {
         InversController ic, 
         InterpolasiController interpolasiC, 
         RegresiController rc, 
-        SPLController sc
+        SPLController sc,
+        IOHelper io
     ) {
         this.view = view;
         this.controllerMatrix = mc;
@@ -48,6 +51,7 @@ public class CalculationPresenter {
         this.interpolasiController = interpolasiC;
         this.regresiController = rc;
         this.splController = sc;
+        this.ioHelper = io;
     }
 
     // Settersss
@@ -137,9 +141,9 @@ public class CalculationPresenter {
     //Fungsi yang menerima inputan matrix
     private Matrix createInputMatrix(double[][] data, int rowEff, int colEff, String selectedOperation) throws IllegalArgumentException {
         if (selectedOperation.equals("Regresi")) return null;
-        if (selectedOperation.equals("SPL") && colEff != rowEff + 1) {
-            throw new IllegalArgumentException("Matriks Augmentasi SPL harus berukuran N x (N+1).");
-        }
+        // if (selectedOperation.equals("SPL") && colEff != rowEff + 1) {
+        //     throw new IllegalArgumentException("Matriks Augmentasi SPL harus berukuran N x (N+1).");
+        // }
         Matrix inputMatrix = new Matrix(rowEff, colEff);
         inputMatrix.matrix = data;
         return inputMatrix;
@@ -190,7 +194,7 @@ public class CalculationPresenter {
         if (!selectedMethod.equals("Bezier")) { 
             String xInputText = view.getPredictXInputText().trim();
             if (xInputText.isEmpty()) throw new IllegalArgumentException("Masukkan nilai X yang ingin diprediksi.");
-            predictX = Double.parseDouble(xInputText);
+            predictX = ioHelper.parseToDouble(xInputText);
             System.out.println("Nilai X Prediksi: " + predictX);
         } else {
             predictX = Double.NaN; 
@@ -305,6 +309,8 @@ public class CalculationPresenter {
     
     //Fungsi yang mengubah text menjadi matrix dengan menggunakan regex
     private double[][] parseMatrixInput(String text) throws NumberFormatException, IllegalArgumentException {
+        IOHelper io = new IOHelper();
+
         String cleanedText = text.trim();
         if (cleanedText.isEmpty()) throw new IllegalArgumentException("Input matriks tidak boleh kosong.");
         String[] rows = cleanedText.split("\\n");
@@ -329,7 +335,7 @@ public class CalculationPresenter {
             
             for (int j = 0; j < numCols; j++) {
                 try {
-                    matrixData[i][j] = Double.parseDouble(elements[j]);
+                    matrixData[i][j] = ioHelper.parseToDouble(elements[j]);
                 } catch (NumberFormatException e) {
                     throw new NumberFormatException("Elemen matriks di baris " + (i+1) + " kolom " + (j+1) + " ('" + elements[j] + "') bukan angka yang valid.");
                 }
@@ -343,7 +349,7 @@ public class CalculationPresenter {
         
         double[] xPredict = DoubleStream.of(Arrays.stream(predictXRegresiText.split("\\s+"))
                 .filter(s -> !s.isEmpty())
-                .mapToDouble(Double::parseDouble).toArray()).toArray();
+                .mapToDouble(ioHelper::parseToDouble).toArray()).toArray();
         
         if (xPredict.length != numVarX) {
             throw new IllegalArgumentException("Jumlah nilai X prediksi (" + xPredict.length + ") tidak sesuai dengan jumlah variabel independen (" + numVarX + ").");
