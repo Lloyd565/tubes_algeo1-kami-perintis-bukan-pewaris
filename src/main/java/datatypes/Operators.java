@@ -36,13 +36,13 @@ public class Operators {
 
     public Matrix transposeMatrix (Matrix M)
     {
-        Matrix res = new Matrix(M.colEff, M.colEff);
+        Matrix res = new Matrix(M.colEff, M.rowEff);
 
         for (int i = 0; i < M.rowEff ; i++)
         {
             for (int j = 0; j < M.colEff; j++)
             {
-                res.matrix[i][j] = M.matrix[j][i];
+                res.matrix[j][i] = M.matrix[i][j];
             }
         }
 
@@ -92,7 +92,7 @@ public class Operators {
         {
             for (int j = 0; j < n-1; j++)
             {
-                res.matrix[i][j] = res.matrix[i][j];
+                res.matrix[i][j] = M.matrix[i][j];
             }
         }
         return res;

@@ -40,46 +40,6 @@ public class OBE {
         return res;
     }
 
-    // public Matrix pivotZeroRows (Matrix M)
-    // {
-    //     Matrix res = op.copyMatrix(M);
-    //     boolean swap;
-    //     int col = 0;
-    //     int lenNonZero = 0;
-    //     int rowSearch = 0;
-    //     while ((lenNonZero < res.rowEff) && (col < res.colEff))
-    //     {
-    //         swap = false;
-    //         if (res.matrix[rowSearch][col] == 0)
-    //         {
-    //             rowSearch = lenNonZero + 1;
-    //             while ((rowSearch < res.rowEff) && (!swap))
-    //             {
-    //                 if (res.matrix[rowSearch][col] == 0)
-    //                 {
-    //                     rowSearch++;
-    //                 }
-    //                 else
-    //                 {
-    //                     swap = true;
-    //                     res = swapRows(res, rowSearch, lenNonZero);
-    //                     lenNonZero++;
-    //                 }
-    //             }
-    //             if (!swap)
-    //             {
-    //                 col++;
-    //             }
-    //         }
-    //         else
-    //         {
-    //             lenNonZero++;
-    //         }
-    //     }
-
-    //     return res;
-    // }
-
    public Matrix pivotZeroRows(Matrix M) {
        Matrix res = op.copyMatrix(M);
 
