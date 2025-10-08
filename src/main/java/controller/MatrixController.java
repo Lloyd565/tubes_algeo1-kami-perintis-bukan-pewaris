@@ -13,11 +13,6 @@ public class MatrixController {
         this.model = model;
     }
 
-    // Membaca input dari GUI dan mengonversinya menjadi matriks
-    public void updateMatrixFromTextFields(TextField[][] matrixFields) {
-        model.setMatrixFromTextFields(matrixFields); // Mengupdate matriks di model berdasarkan input dari TextField
-    }
-
     // Mendapatkan matriks dari model
     public double[][] getMatrix() {
         return model.getMatrix();

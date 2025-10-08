@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.stream.DoubleStream;
 
-// Import Controller dan Model (Asumsi file-file ini ada)
+// Import Controller dan Model 
 import controller.MatrixController;
 import controller.InversController;
 import controller.InterpolasiController;
