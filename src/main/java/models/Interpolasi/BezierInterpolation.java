@@ -14,7 +14,7 @@ public class BezierInterpolation {
     
     public Matrix[] buildBezierSPL(Matrix samples) {
         int n = samples.getRowCount();   // jumlah titik sampel
-        int m = n - 1;                   // jumlah persamaan (b1..b_{n-1})
+        int m = n - 1;                   // jumlah persamaan (b1..b{n-1})
 
         // Matriks T (tridiagonal)
         Matrix T = new Matrix(m, m);
@@ -35,13 +35,13 @@ public class BezierInterpolation {
                 Sx.setElmt(i, 0, valX);
                 Sy.setElmt(i, 0, valY);
             } else if (i == m - 1) {
-                // baris terakhir: 6*s_{n-1} - s_n
+                // baris terakhir: 6*s{n-1} - sn
                 double valX = (6 * samples.matrix[n - 2][0]) - samples.matrix[n - 1][0];
                 double valY = (6 * samples.matrix[n - 2][1]) - samples.matrix[n - 1][1];
                 Sx.setElmt(i, 0, valX);
                 Sy.setElmt(i, 0, valY);
             } else {
-                // baris tengah: 6*s_i
+                // baris tengah: 6*si
                 double valX = 6 * samples.matrix[i + 1][0];
                 double valY = 6 * samples.matrix[i + 1][1];
                 Sx.setElmt(i, 0, valX);
