@@ -48,24 +48,19 @@ public class Matrix {
         this.colEff = 0;
     }
 
-    private boolean isValidRowInput(String[] rowElmts, int nCol)
-    {
-        if (rowElmts.length != nCol)
-        {
+    private boolean isValidRowInput(String[] rowElmts, int nCol) {
+        if (rowElmts.length != nCol) {
             System.out.println("Jumlah input tidak sesuai banyak kolom, masukkan " + nCol + " buah bilangan.");
             return false;
         }
 
-        try
-        {
-            for (String element : rowElmts)
-            {
-                Double.parseDouble(element);
+        try {
+            for (String element : rowElmts){
+                parseToDouble(element);
             }
         }
 
-        catch (NumberFormatException e)
-        {
+        catch (NumberFormatException e) {
             System.out.println("Ada input yang tidak valid. Ulangi input");
             return false;
         }
@@ -73,26 +68,46 @@ public class Matrix {
         return true;
     }
 
+    private double parseToDouble(String fInput) throws NumberFormatException {
+    // input dengan tanda koma
+    fInput = fInput.replace(",", ".");
+    // untuk input berbentuk pecahan
+    if (fInput.contains("/")) {
+        String[] parts = fInput.split("/");
+        if (parts.length != 2) {
+            throw new NumberFormatException("Format pecahan tidak valid: " + fInput);
+        }
+
+        double numerator = Double.parseDouble(parts[0]);
+        double denominator = Double.parseDouble(parts[1]);
+
+        if (denominator == 0) {
+            throw new NumberFormatException("Penyebut tidak boleh nol: " + fInput);
+        }
+
+        return numerator / denominator;
+    }
+    return Double.parseDouble(fInput);
+}
+
+
+
+
     /* IO */
-    public void readMatrix(int mRow, int nCol)
-    {
+    public void readMatrix(int mRow, int nCol) {
         // Membaca matriks dari input user
         this.rowEff = mRow;
         this.colEff = nCol;
 
-        for (int row = 0; row < mRow; row++)
-        {
+        for (int row = 0; row < mRow; row++) {
             boolean valid = false;
-            do
-            {
+            do {
                 String line = input.nextLine();
                 String[] rowElmts = line.split(" ");
 
-                if (isValidRowInput(rowElmts, this.colEff))
-                {
-                    for (int col = 0; col < this.colEff; col++)
-                    {
-                        this.matrix[row][col] = Double.parseDouble(rowElmts[col]);
+                if (isValidRowInput(rowElmts, this.colEff)) {
+                    for (int col = 0; col < this.colEff; col++) {
+                        this.matrix[row][col] = parseToDouble(rowElmts[col]);
                     }
                     valid = true;
                 }
@@ -101,12 +116,9 @@ public class Matrix {
         }
     }
 
-    public void writeMatrix(Matrix M)
-    {
-        for (int i = 0; i < M.rowEff; i++)
-        {
-            for (int j = 0; j < M.colEff; j++)
-            {
+    public void writeMatrix(Matrix M){
+        for (int i = 0; i < M.rowEff; i++) {
+            for (int j = 0; j < M.colEff; j++) {
                 System.out.print(M.matrix [i][j]);
                 System.out.print(" ");
             }
