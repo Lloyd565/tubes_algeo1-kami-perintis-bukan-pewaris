@@ -2,9 +2,11 @@ package datatypes;
 
 import java.nio.DoubleBuffer;
 import java.util.Scanner;
+import helpers.IOHelper;
 
 public class Matrix {
     public Scanner input = new Scanner(System.in);
+    public IOHelper io = new IOHelper();
     public int rowEff;
     public int colEff;
     public double [] [] matrix;
@@ -56,7 +58,7 @@ public class Matrix {
 
         try {
             for (String element : rowElmts){
-                parseToDouble(element);
+                io.parseToDouble(element);
             }
         }
 
@@ -67,31 +69,6 @@ public class Matrix {
 
         return true;
     }
-
-    private double parseToDouble(String fInput) throws NumberFormatException {
-    // input dengan tanda koma
-    fInput = fInput.replace(",", ".");
-    // untuk input berbentuk pecahan
-    if (fInput.contains("/")) {
-        String[] parts = fInput.split("/");
-        if (parts.length != 2) {
-            throw new NumberFormatException("Format pecahan tidak valid: " + fInput);
-        }
-
-        double numerator = Double.parseDouble(parts[0]);
-        double denominator = Double.parseDouble(parts[1]);
-
-        if (denominator == 0) {
-            throw new NumberFormatException("Penyebut tidak boleh nol: " + fInput);
-        }
-
-        return numerator / denominator;
-    }
-    return Double.parseDouble(fInput);
-}
-
-
-
 
     /* IO */
     public void readMatrix(int mRow, int nCol) {
@@ -107,7 +84,7 @@ public class Matrix {
 
                 if (isValidRowInput(rowElmts, this.colEff)) {
                     for (int col = 0; col < this.colEff; col++) {
-                        this.matrix[row][col] = parseToDouble(rowElmts[col]);
+                        this.matrix[row][col] = io.parseToDouble(rowElmts[col]);
                     }
                     valid = true;
                 }
