@@ -19,16 +19,15 @@ public class InterpolasiController {
         if (Double.isNaN(predictX)) {
             // Metode Bezier dipilih (Tidak memerlukan nilai X prediksi)
             System.out.println("Metode dipilih: Bezier (Menghitung Titik Kontrol)");
-            
             // Panggil fungsi Bezier
             Matrix result = bi.getControlPoints(points);
             return result;
         } else {
             // Metode Polinomial/Lagrange dipilih (Memerlukan nilai X prediksi)
             System.out.println("Metode dipilih: Polinomial/Lagrange (dengan X Prediksi = " + predictX + ")");
-            Polinomial polinomial = new Polinomial();
             
             // Panggil fungsi Polinomial
+            Polinomial polinomial = new Polinomial();
             Matrix result = polinomial.interpolasiPolinomial(points, predictX);
             return result;
         }
