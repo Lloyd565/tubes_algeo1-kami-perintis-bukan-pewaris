@@ -1,0 +1,780 @@
+package GUI;
+
+import javafx.application.Application;
+import javafx.geometry.HPos;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.control.TextArea;
+import javafx.scene.layout.ColumnConstraints;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.HBox; 
+import javafx.scene.layout.VBox; 
+import javafx.stage.Stage;
+import javafx.application.Platform;
+
+import java.io.PrintStream;
+import java.util.Arrays;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.stream.DoubleStream;
+
+// Import Controller dan Model (Asumsi file-file ini ada)
+import controller.InversController;
+import controller.MatrixController;
+import controller.MatrixModel;
+import controller.InterpolasiController;
+import controller.RegresiController;
+import controller.RegresiController.RegresiResult; 
+import controller.SPLController; 
+import controller.SPLController.SPLSolution; 
+import datatypes.Matrix;
+
+public class MatrixCalculatorApp extends Application {
+
+    // --- Controller & Model ---
+    private MatrixModel model = new MatrixModel(1, 1);
+    private MatrixController controllerMatrix = new MatrixController(model); 
+    private InversController controllerInverse = new InversController();
+    private InterpolasiController interpolasiController = new InterpolasiController();
+    private RegresiController regresiController = new RegresiController();
+    private SPLController splController = new SPLController();
+    
+    // --- FIELDS UTAMA UI & STATE ---
+    private StackPane rootStack; 
+    private GridPane initialGrid; 
+    
+    // State Pilihan Metode
+    private String currentFeature = "Determinan"; 
+    private String detMethod = "Kofaktor";
+    private String invMethod = "Adjoint";
+    private String interMethod = "Polinomial"; 
+    private String splMethod = "Gauss"; 
+    
+    // Tombol & Kontainer Global
+    private Button calculateButton = new Button("Hitung Operasi"); 
+    private Button backButton = new Button("Kembali ke Awal"); 
+    private HBox methodButtonBox = new HBox(10); 
+
+    // --- FIELDS KHUSUS INPUT/OUTPUT ---
+    private TextArea matrixInputArea = new TextArea(); 
+    private TextArea logArea = new TextArea(); 
+
+    // Input Interpolasi
+    private Label predictXLabel = new Label("Nilai X Prediksi:");
+    private TextField predictXInput = new TextField(); 
+    
+    // Input Regresi
+    private Label degreeLabel = new Label("Derajat Polinomial:");
+    private TextField degreeInput = new TextField("1"); 
+    private Label predictXRegresiLabel = new Label("Nilai X Prediksi (pisahkan dengan spasi):");
+    private TextArea predictXRegresiInput = new TextArea();
+
+    // Tombol Fitur (Sidebar)
+    private Button detButton = new Button("Determinan");
+    private Button invButton = new Button("Invers");
+    private Button interButton = new Button("Interpolasi");
+    private Button regresiButton = new Button("Regresi"); 
+    private Button splButton = new Button("SPL"); 
+
+    // Tombol Metode (Horizontal)
+    private Button btnKofaktor = new Button("Kofaktor");
+    private Button btnOBE = new Button("OBE");
+    private Button btnAdjoint = new Button("Adjoint");
+    private Button btnGaussJordan = new Button("Gauss-Jordan");
+    private Button btnPolinomial = new Button("Polinomial");
+    private Button btnLagrange = new Button("Lagrange");
+    private Button btnBezier = new Button("Bezier");
+    private Button btnSPLGauss = new Button("Gauss");
+    private Button btnSPLGaussJordan = new Button("Gauss-Jordan-SPL");
+    private Button btnSPLCramer = new Button("Cramer");
+    private Button btnSPLInvers = new Button("Invers");
+    
+    private Stage primaryStage;
+
+    // ===================================================================
+    // KELAS UNTUK REDIREKSI KONSOLE (Mengirim output ke logArea)
+    // ===================================================================
+    private class ConsoleRedirector extends PrintStream {
+        private TextArea output;
+
+        public ConsoleRedirector(TextArea output) {
+            super(System.out); 
+            this.output = output;
+        }
+
+        @Override
+        public void write(byte[] buf, int off, int len) {
+            String text = new String(buf, off, len);
+            
+            Platform.runLater(() -> {
+                output.appendText(text);
+            });
+        }
+    }
+    // ===================================================================
+
+    @Override
+    public void start(Stage primaryStage) {
+        this.primaryStage = primaryStage;
+        
+        rootStack = new StackPane();
+        initialGrid = new GridPane();
+        
+        // APLIKASIKAN REDIREKSI KONSOLE
+        System.setOut(new ConsoleRedirector(logArea));
+        System.out.println("Sistem Kalkulator Matriks dimulai...");
+        
+        setupMethodButtons(); 
+        setupEventListeners();
+        setupInitialScene();
+    }
+
+    private void setupEventListeners() {
+        // Event listeners untuk tombol fitur (Sidebar)
+        detButton.setOnAction(e -> { currentFeature = "Determinan"; updateView(); });
+        invButton.setOnAction(e -> { currentFeature = "Invers"; updateView(); });
+        interButton.setOnAction(e -> { currentFeature = "Interpolasi"; updateView(); });
+        regresiButton.setOnAction(e -> { currentFeature = "Regresi"; updateView(); });
+        splButton.setOnAction(e -> { currentFeature = "SPL"; updateView(); });
+        
+        // Event listeners untuk tombol kontrol
+        backButton.setOnAction(e -> setupInitialScene()); 
+        calculateButton.setOnAction(e -> handleCalculate()); 
+    }
+    
+    private void setupMethodButtons() {
+        // Det Tombol
+        btnKofaktor.setOnAction(e -> { detMethod = "Kofaktor"; updateView(); });
+        btnOBE.setOnAction(e -> { detMethod = "OBE"; updateView(); });
+        // Inv Tombol
+        btnAdjoint.setOnAction(e -> { invMethod = "Adjoint"; updateView(); });
+        btnGaussJordan.setOnAction(e -> { invMethod = "Gauss-Jordan"; updateView(); });
+        // Inter Tombol 
+        btnPolinomial.setOnAction(e -> { interMethod = "Polinomial"; updateView(); });
+        btnLagrange.setOnAction(e -> { interMethod = "Lagrange"; updateView(); }); 
+        btnBezier.setOnAction(e -> { interMethod = "Bezier"; updateView(); });
+        // SPL Tombol
+        btnSPLGauss.setOnAction(e -> { splMethod = "Gauss"; updateView(); });
+        btnSPLGaussJordan.setOnAction(e -> { splMethod = "Gauss-Jordan-SPL"; updateView(); });
+        btnSPLCramer.setOnAction(e -> { splMethod = "Cramer"; updateView(); });
+        btnSPLInvers.setOnAction(e -> { splMethod = "Invers"; updateView(); });
+        
+        methodButtonBox.getChildren().addAll(
+            btnKofaktor, btnOBE, 
+            btnAdjoint, btnGaussJordan, 
+            btnPolinomial, btnLagrange, btnBezier,
+            btnSPLGauss, btnSPLGaussJordan, btnSPLCramer, btnSPLInvers
+        );
+    }
+
+    private String getSelectedMethod() {
+        if (currentFeature.equals("Determinan")) return detMethod;
+        if (currentFeature.equals("Invers")) return invMethod;
+        if (currentFeature.equals("SPL")) return splMethod;
+        return interMethod;
+    }
+    
+    private void updateView() {
+        String selectedSubMethod = getSelectedMethod();
+
+        // 1. Mengatur Style Tombol Fitur (Sidebar)
+        detButton.setStyle(currentFeature.equals("Determinan") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
+        invButton.setStyle(currentFeature.equals("Invers") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
+        interButton.setStyle(currentFeature.equals("Interpolasi") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
+        regresiButton.setStyle(currentFeature.equals("Regresi") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
+        splButton.setStyle(currentFeature.equals("SPL") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
+
+        // 2. Mengatur Style dan Visibilitas Tombol Metode (Horizontal)
+        for (javafx.scene.Node node : methodButtonBox.getChildren()) {
+            if (node instanceof Button btn) {
+                String name = btn.getText();
+                boolean selected = false;
+                boolean visible = false;
+
+                if (currentFeature.equals("Determinan")) {
+                    visible = name.equals("Kofaktor") || name.equals("OBE");
+                    if (visible && name.equals(detMethod)) selected = true;
+                } else if (currentFeature.equals("Invers")) {
+                    visible = name.equals("Adjoint") || name.equals("Gauss-Jordan");
+                    if (visible && name.equals(invMethod)) selected = true;
+                } else if (currentFeature.equals("Interpolasi")) {
+                    visible = name.equals("Polinomial") || name.equals("Lagrange") || name.equals("Bezier");
+                    if (visible && name.equals(interMethod)) selected = true;
+                } else if (currentFeature.equals("SPL")) {
+                    visible = name.equals("Gauss") || name.equals("Gauss-Jordan-SPL") || name.equals("Cramer") || name.equals("Invers");
+                    if (visible && name.equals(splMethod)) selected = true;
+                }
+                // Regresi tidak menampilkan sub-metode
+
+                btn.setVisible(visible);
+                btn.setManaged(visible); 
+                btn.setStyle(selected ? "-fx-font-weight: bold; -fx-background-color: #add8e6;" : "");
+            }
+        }
+        
+        // 3. Kontrol Visibilitas Input Berdasarkan Fitur
+        boolean isRegresi = currentFeature.equals("Regresi");
+        boolean isInterpolasi = currentFeature.equals("Interpolasi");
+        boolean isSPL = currentFeature.equals("SPL");
+
+        // Input Derajat (Hanya Regresi)
+        degreeInput.setVisible(isRegresi);
+        degreeInput.setManaged(isRegresi);
+        degreeLabel.setVisible(isRegresi);
+        degreeLabel.setManaged(isRegresi);
+
+        // Input Prediksi X Regresi (Hanya Regresi)
+        predictXRegresiInput.setVisible(isRegresi);
+        predictXRegresiInput.setManaged(isRegresi);
+        predictXRegresiLabel.setVisible(isRegresi);
+        predictXRegresiLabel.setManaged(isRegresi);
+        
+        // Input Prediksi X Interpolasi (Hanya Interpolasi, kecuali Bezier)
+        boolean showPredictXInterp = isInterpolasi && !selectedSubMethod.equals("Bezier"); 
+        predictXInput.setVisible(showPredictXInterp);
+        predictXInput.setManaged(showPredictXInterp);
+        predictXLabel.setVisible(showPredictXInterp);
+        predictXLabel.setManaged(showPredictXInterp);
+        
+        // Update Input Data Label
+        Label inputLabel = (Label) initialGrid.getChildren().stream()
+            .filter(node -> GridPane.getRowIndex(node) != null && GridPane.getRowIndex(node) == 3 && GridPane.getColumnIndex(node) == 1)
+            .findFirst().orElse(null);
+
+        if (inputLabel != null) {
+            if (isRegresi) {
+                inputLabel.setText("Input Data (x1 x2 ... y):");
+            } else if (isSPL) {
+                inputLabel.setText("Input Matriks Augmentasi [A|B]:");
+            } else {
+                inputLabel.setText("Input Matriks (Spasi = Kolom, Enter = Baris):");
+            }
+        }
+    }
+    
+    private void createAndShowScene() {
+        if (primaryStage.getScene() == null) {
+            Scene scene = new Scene(rootStack, 900, 750); 
+            primaryStage.setTitle("Kalkulator Matriks (Mode Single Input)");
+            primaryStage.setScene(scene);
+        }
+        primaryStage.show();
+    }
+    
+    private void setupInitialScene() {
+        initialGrid.setVgap(15);
+        initialGrid.setHgap(20);
+        initialGrid.setAlignment(Pos.TOP_LEFT);
+        initialGrid.setPadding(new Insets(20));
+        initialGrid.getChildren().clear(); 
+
+        // --- Setup Grid Kontainer Utama (2 Kolom: Fitur | Konten) ---
+        ColumnConstraints colFeature = new ColumnConstraints();
+        colFeature.setPrefWidth(150); 
+        ColumnConstraints colContent = new ColumnConstraints();
+        colContent.setHgrow(Priority.ALWAYS); 
+
+        initialGrid.getColumnConstraints().clear();
+        initialGrid.getColumnConstraints().addAll(colFeature, colContent); 
+
+        // --- Konten Kolom 1 (Fitur Vertikal: Sidebar) ---
+        VBox featureBox = new VBox(10);
+        featureBox.setPadding(new Insets(10));
+        featureBox.setStyle("-fx-border-color: lightgray; -fx-background-color: #f4f4f4;");
+
+        Label featureTitle = new Label("Fitur:");
+        featureTitle.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
+        
+        detButton.setMaxWidth(Double.MAX_VALUE);
+        invButton.setMaxWidth(Double.MAX_VALUE);
+        interButton.setMaxWidth(Double.MAX_VALUE);
+        regresiButton.setMaxWidth(Double.MAX_VALUE);
+        splButton.setMaxWidth(Double.MAX_VALUE);
+
+        featureBox.getChildren().addAll(featureTitle, detButton, invButton, interButton, regresiButton, splButton);
+        initialGrid.add(featureBox, 0, 0, 1, 10); 
+        GridPane.setVgrow(featureBox, Priority.ALWAYS);
+
+        // --- Konten Kolom 2 (Judul, Metode Horizontal, Input, Hitung, LOG) ---
+        int contentRow = 0;
+
+        // Judul
+        Label titleLabel = new Label("KALKULATOR MATRIKS");
+        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 18pt;");
+        initialGrid.add(titleLabel, 1, contentRow); 
+        GridPane.setHalignment(titleLabel, HPos.CENTER);
+        GridPane.setMargin(titleLabel, new Insets(0, 0, 10, 0));
+        contentRow++; // row 1
+
+        // Area Metode (Horizontal) 
+        Label methodTitle = new Label("Metode:");
+        methodTitle.setStyle("-fx-font-weight: bold;");
+        VBox methodContainer = new VBox(5);
+        methodContainer.setAlignment(Pos.CENTER_LEFT);
+        methodContainer.getChildren().addAll(methodTitle, methodButtonBox);
+        GridPane.setMargin(methodContainer, new Insets(0, 0, 10, 0));
+        initialGrid.add(methodContainer, 1, contentRow);
+        contentRow++; // row 2
+
+        // Input Derajat Polinomial (Regresi)
+        HBox degreeBox = new HBox(10);
+        degreeBox.setAlignment(Pos.CENTER_LEFT);
+        degreeInput.setPrefWidth(50);
+        degreeBox.getChildren().addAll(degreeLabel, degreeInput);
+        initialGrid.add(degreeBox, 1, contentRow);
+        GridPane.setHalignment(degreeBox, HPos.LEFT);
+        contentRow++; // row 3
+
+        // Input Matriks/Data Label
+        Label inputLabel = new Label("Input Matriks (Spasi = Kolom, Enter = Baris):");
+        inputLabel.setStyle("-fx-font-weight: bold;");
+        initialGrid.add(inputLabel, 1, contentRow); 
+        GridPane.setHalignment(inputLabel, HPos.LEFT);
+        contentRow++; // row 4
+
+        // matrixInputArea (TextArea)
+        matrixInputArea.setPromptText("Contoh: 1 2 3 [spasi kolom]\n4 5 6 [enter baris]");
+        matrixInputArea.setPrefHeight(100);
+        matrixInputArea.setMaxWidth(Double.MAX_VALUE);
+        initialGrid.add(matrixInputArea, 1, contentRow); 
+        contentRow++; // row 5
+
+        // Input Prediksi X (Untuk Interpolasi)
+        HBox predictXInterpBox = new HBox(10);
+        predictXInterpBox.setAlignment(Pos.CENTER_LEFT);
+        predictXInput.setPrefWidth(80);
+        predictXInterpBox.getChildren().addAll(predictXLabel, predictXInput);
+        initialGrid.add(predictXInterpBox, 1, contentRow);
+        GridPane.setHalignment(predictXInterpBox, HPos.LEFT);
+        contentRow++; // row 6
+
+        // Input Prediksi X Regresi
+        predictXRegresiInput.setPromptText("Masukkan nilai x1 x2 ... (pisahkan dengan spasi)");
+        predictXRegresiInput.setPrefHeight(40);
+        HBox predictXRegresiBox = new HBox(10);
+        predictXRegresiBox.setAlignment(Pos.CENTER_LEFT);
+        predictXRegresiBox.getChildren().addAll(predictXRegresiLabel, predictXRegresiInput);
+        initialGrid.add(predictXRegresiBox, 1, contentRow, 1, 1);
+        GridPane.setHalignment(predictXRegresiBox, HPos.LEFT);
+        contentRow++; // row 7
+
+        // Tombol Hitung
+        GridPane.setMargin(calculateButton, new Insets(20, 0, 0, 0));
+        initialGrid.add(calculateButton, 1, contentRow); 
+        GridPane.setHalignment(calculateButton, HPos.CENTER); 
+        contentRow++; // row 8
+
+        // AREA LOG
+        Label logLabel = new Label("Log Langkah-Langkah Perhitungan:");
+        logLabel.setStyle("-fx-font-weight: bold;");
+        initialGrid.add(logLabel, 1, contentRow); 
+        contentRow++; // row 9
+
+        logArea.setEditable(false);
+        logArea.setPrefHeight(150);
+        logArea.setMaxWidth(Double.MAX_VALUE);
+        initialGrid.add(logArea, 1, contentRow); 
+        GridPane.setVgrow(logArea, Priority.ALWAYS);
+        // contentRow = 10 (Baris setelah log area)
+
+        updateView(); 
+        
+        rootStack.getChildren().add(initialGrid);
+        createAndShowScene();
+    }
+    
+    // --- DISPLAY RESULT LOGIC ---
+    private void setupResultScene(GridPane resultContentGrid, String title) {
+        // Hapus elemen hasil lama di baris setelah log area (row 10 ke atas)
+        initialGrid.getChildren().removeIf(node -> {
+            Integer rowIndex = GridPane.getRowIndex(node);
+            return rowIndex != null && rowIndex >= 10; 
+        });
+        
+        int row = 10; // Baris setelah log area
+
+        Label titleLabel = new Label("Hasil Operasi: " + title);
+        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
+        initialGrid.add(titleLabel, 1, row);
+        GridPane.setHalignment(titleLabel, HPos.CENTER);
+        row++;
+        
+        GridPane.setMargin(resultContentGrid, new Insets(10, 0, 10, 0));
+        initialGrid.add(resultContentGrid, 1, row); 
+        GridPane.setHalignment(resultContentGrid, HPos.CENTER);
+        row++;
+        
+        GridPane.setMargin(backButton, new Insets(10, 0, 0, 0));
+        initialGrid.add(backButton, 1, row);
+        GridPane.setHalignment(backButton, HPos.CENTER);
+    }
+
+    // --- UTILITY RESULT GRID ---
+    private GridPane createSingleResultGrid(String title, double value) {
+        GridPane resultGrid = new GridPane();
+        resultGrid.setVgap(10);
+        resultGrid.setHgap(10);
+        resultGrid.setAlignment(Pos.CENTER);
+        resultGrid.setStyle("-fx-border-color: lightgray; -fx-padding: 10;"); 
+        
+        resultGrid.add(new Label(title + ":"), 0, 0);
+        resultGrid.add(new Label(String.format("%.4f", value)), 1, 0); 
+        return resultGrid;
+    }
+    
+    private GridPane createResultMatrixGrid(double[][] result) { 
+        GridPane resultGrid = new GridPane();
+        resultGrid.setVgap(5);
+        resultGrid.setHgap(5);
+        resultGrid.setAlignment(Pos.CENTER);
+        resultGrid.setStyle("-fx-border-color: lightgray; -fx-padding: 10;"); 
+
+        if (result == null || result.length == 0 || result[0].length == 0) {
+            resultGrid.add(new Label("Hasil Matriks Kosong"), 0, 0);
+            return resultGrid;
+        }
+
+        int cols = result[0].length; 
+
+        for (int j = 0; j < cols; j++) {
+            ColumnConstraints colConstraints = new ColumnConstraints();
+            colConstraints.setPrefWidth(70.0); 
+            resultGrid.getColumnConstraints().add(colConstraints);
+        }
+
+        for (int i = 0; i < result.length; i++) {
+            for (int j = 0; j < cols; j++) {
+                Label resultLabel = new Label(String.format("%.4f", result[i][j]));
+                resultLabel.setAlignment(Pos.CENTER); 
+                resultLabel.setMaxWidth(Double.MAX_VALUE); 
+                
+                resultGrid.add(resultLabel, j, i);
+            }
+        }
+        return resultGrid;
+    }
+
+    // UTILITY BARU: Grid untuk Solusi SPL
+    private GridPane createSolutionGrid(String title, List<String> solutions) {
+        GridPane resultGrid = new GridPane();
+        resultGrid.setVgap(5);
+        resultGrid.setHgap(10);
+        resultGrid.setAlignment(Pos.CENTER_LEFT);
+        resultGrid.setStyle("-fx-border-color: lightgray; -fx-padding: 10;"); 
+
+        int row = 0;
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-font-weight: bold;");
+        resultGrid.add(titleLabel, 0, row++, 2, 1);
+        
+        for (String sol : solutions) {
+            resultGrid.add(new Label(sol), 0, row++);
+        }
+        return resultGrid;
+    }
+
+    // --- CORE CALCULATION LOGIC ---
+    private void handleCalculate() {
+        logArea.clear(); 
+        String selectedOperation = currentFeature;
+        String selectedMethod = getSelectedMethod();
+
+        System.out.println("==================================================");
+        System.out.println("Mulai perhitungan: " + selectedOperation + " (" + selectedMethod + ")");
+
+        double[][] data;
+        Matrix inputMatrix = null;
+        int degree = -1; 
+
+        try {
+            // 1. PARSING INPUT
+            data = parseMatrixInput(matrixInputArea.getText());
+            int rowEff = data.length;
+            int colEff = data[0].length;
+            
+            // Siapkan Matrix object dan Model 
+            if (!selectedOperation.equals("Regresi")) { 
+                inputMatrix = new Matrix(rowEff, colEff);
+                inputMatrix.matrix = data;
+                
+                if (selectedOperation.equals("Determinan") || selectedOperation.equals("Invers")) {
+                    model = new MatrixModel(rowEff, colEff);
+                    model.setMatrixData(data); 
+                    controllerMatrix = new MatrixController(model); 
+                }
+                // Validasi dimensi SPL
+                if (selectedOperation.equals("SPL") && colEff != rowEff + 1) {
+                    showErrorDialog("Error Dimensi SPL", "Matriks Augmentasi SPL harus berukuran N x (N+1).");
+                    return;
+                }
+            }
+            
+            System.out.println("Input Data: "+ "\n" + Arrays.deepToString(data).replace("],", "]\n"));
+            System.out.println("Dimensi: " + rowEff + "x" + colEff);
+
+            String resultTitle = selectedOperation;
+
+            // 2. LOGIKA PERHITUNGAN
+            switch (selectedOperation) {
+                case "Determinan":
+                    if (rowEff != colEff) {
+                        showErrorDialog("Error Dimensi", "Determinan hanya untuk matriks persegi."); return;
+                    }
+                    double det = controllerMatrix.calculateDeterminant(inputMatrix, selectedMethod);
+                    GridPane detResult = createSingleResultGrid("Nilai Determinan", det);
+                    setupResultScene(detResult, resultTitle + " (" + selectedMethod + ")");
+                    break;
+
+                case "Invers":
+                    if (rowEff != colEff) {
+                        showErrorDialog("Error Dimensi", "Invers hanya untuk matriks persegi."); return; 
+                    }
+                    System.out.println("Memeriksa determinan matriks menggunakan metode OBE...");
+                    double detMatrix = controllerMatrix.calculateDeterminant(inputMatrix, "OBE"); 
+                    final double EPSILON = 1e-9; 
+
+                    if (Math.abs(detMatrix) < EPSILON) {
+                        showErrorDialog("Error Invers", "Matriks tidak memiliki invers karena determinannya nol."); 
+                        return; 
+                    }
+                    System.out.printf("Determinan Matriks %.4f ≠ 0. Melanjutkan perhitungan invers.\n",detMatrix);
+                    Matrix inversResult = controllerInverse.calculateInverse(inputMatrix, selectedMethod);
+                    
+                    if (inversResult == null) {
+                        showErrorDialog("Error Internal", "Perhitungan invers gagal. Cek log.");
+                        return;
+                    }
+                    GridPane invResult = createResultMatrixGrid(inversResult.matrix);
+                    setupResultScene(invResult, resultTitle + " (" + selectedMethod + ")");
+                    break;
+
+                case "Interpolasi":
+                    if (colEff != 2) {
+                        showErrorDialog("Error Dimensi", "Interpolasi memerlukan matriks N x 2 (X dan Y)."); return;
+                    }
+                    
+                    double predictX = Double.NaN;
+                    if (!selectedMethod.equals("Bezier")) { 
+                        String xInputText = predictXInput.getText().trim();
+                        if (xInputText.isEmpty()) {
+                            showErrorDialog("Input X Prediksi Kosong", "Masukkan nilai X yang ingin diprediksi.");
+                            return;
+                        }
+                        predictX = Double.parseDouble(xInputText);
+                        System.out.println("Nilai X Prediksi: " + predictX);
+                    } 
+
+                    Matrix interpolasiResult = interpolasiController.calculateInterpolasi(inputMatrix, predictX);
+                    
+                    if (selectedMethod.equals("Bezier")) {
+                        // Bezier menghasilkan matriks Titik Kontrol (koefisien)
+                        GridPane bResult = createResultMatrixGrid(interpolasiResult.matrix);
+                        setupResultScene(bResult, resultTitle + " (Bezier - Titik Kontrol)");
+                    } else {
+                        // Polinomial/Lagrange: Koefisien di kolom 0, prediksi Y di [0][1]
+                        double predictedY = interpolasiResult.matrix[0][1]; 
+                        GridPane mainResultGrid = new GridPane();
+                        mainResultGrid.setVgap(10);
+                        mainResultGrid.setPadding(new Insets(10));
+                        mainResultGrid.setAlignment(Pos.CENTER);
+
+                        mainResultGrid.add(new Label("Koefisien Polinomial:"), 0, 0);
+                        mainResultGrid.add(createResultMatrixGrid(interpolasiResult.matrix), 0, 1);
+                        mainResultGrid.add(new Label("Hasil Prediksi:"), 0, 2);
+                        mainResultGrid.add(createSingleResultGrid("Y untuk X=" + predictX, predictedY), 0, 3);
+                        setupResultScene(mainResultGrid, resultTitle + " (" + selectedMethod + ")");
+                    }
+                    break;
+                    
+                case "Regresi": 
+                    // 1. Validasi Input Regresi
+                    if (rowEff < 2 || colEff < 2) {
+                        showErrorDialog("Error Dimensi", "Regresi memerlukan minimal 2 data point, dengan format (x1 x2 ... y).");
+                        return;
+                    }
+                    String degreeText = degreeInput.getText().trim();
+                    if (degreeText.isEmpty()) {
+                        showErrorDialog("Input Derajat Kosong", "Masukkan Derajat Polinomial (misal: 1 atau 2).");
+                        return;
+                    }
+                    try {
+                        degree = Integer.parseInt(degreeText);
+                        if (degree < 1) throw new NumberFormatException("Derajat harus bilangan bulat positif (>= 1).");
+                    } catch (NumberFormatException e) {
+                        showErrorDialog("Input Derajat Invalid", e.getMessage());
+                        return;
+                    }
+                    
+                    // 2. Persiapan Matriks M dan b
+                    int numVarX = colEff - 1; 
+                    Matrix M = new Matrix(rowEff, numVarX);
+                    Matrix b = new Matrix(rowEff, 1);
+                    for (int i = 0; i < rowEff; i++) {
+                        for (int j = 0; j < numVarX; j++) {
+                            M.matrix[i][j] = data[i][j];
+                        }
+                        b.matrix[i][0] = data[i][numVarX]; 
+                    }
+                    
+                    // 3. Hitung Regresi
+                    RegresiResult regResult = regresiController.calculateRegression(M, b, degree);
+                    
+                    GridPane regresiResultGrid = new GridPane();
+                    regresiResultGrid.setVgap(10);
+                    regresiResultGrid.setPadding(new Insets(10));
+                    regresiResultGrid.setAlignment(Pos.CENTER);
+                    
+                    // Menampilkan Persamaan Regresi
+                    regresiResultGrid.add(new Label("Persamaan Regresi (Derajat " + degree + "):"), 0, 0);
+                    regresiResultGrid.add(new Label(regResult.equation), 0, 1);
+
+                    // 4. Hitung Prediksi Regresi (jika ada input)
+                    String predictXRegresiText = predictXRegresiInput.getText().trim();
+                    if (!predictXRegresiText.isEmpty()) {
+                        double[] xPredict;
+                        xPredict = DoubleStream.of(Arrays.stream(predictXRegresiText.split("\\s+"))
+                            .filter(s -> !s.isEmpty())
+                            .mapToDouble(Double::parseDouble).toArray()).toArray();
+                        
+                        if (xPredict.length != numVarX) {
+                            throw new IllegalArgumentException("Jumlah nilai X prediksi (" + xPredict.length + ") tidak sesuai dengan jumlah variabel independen (" + numVarX + ").");
+                        }
+                        
+                        double predictedY = regresiController.predict(regResult, xPredict);
+                        regresiResultGrid.add(new Label("Hasil Prediksi:"), 0, 2);
+                        regresiResultGrid.add(createSingleResultGrid("Y Prediksi", predictedY), 0, 3);
+                    }
+                    setupResultScene(regresiResultGrid, resultTitle + " (Least Squares)");
+                    break;
+                    
+                case "SPL": 
+                    // Tentukan Kode Metode
+                    int methodCode;
+                    switch (selectedMethod) {
+                        case "Gauss": methodCode = 1; break;
+                        case "Gauss-Jordan-SPL": methodCode = 2; break;
+                        case "Cramer": methodCode = 3; break;
+                        case "Invers": methodCode = 4; break;
+                        default: showErrorDialog("Error", "Metode SPL tidak valid."); return;
+                    }
+
+                    // Hitung Solusi
+                    SPLSolution splResult = splController.solveSPL(inputMatrix, methodCode);
+                    GridPane splResultGrid;
+                    
+                    if (splResult.type == 1) {
+                        // Solusi Tunggal
+                        List<String> solutions = new ArrayList<>();
+                        for (int i = 0; i < splResult.singleSolution.length; i++) {
+                            solutions.add(String.format("x%d = %.4f", i + 1, splResult.singleSolution[i]));
+                        }
+                        splResultGrid = createSolutionGrid(splResult.solutionType + " (x1, x2, ...):", solutions);
+                        
+                    } else if (splResult.type == 2 && (selectedMethod.equals("Gauss") || selectedMethod.equals("Gauss-Jordan-SPL"))) {
+                           // Solusi Tak Hingga (Parametrik)
+                        splResultGrid = createSolutionGrid(splResult.solutionType + " (Solusi Parametrik):", splResult.parametricSolutions);
+                    } else {
+                        // Solusi Tidak Ada / Solusi Tak Hingga (untuk Cramer/Invers)
+                        splResultGrid = new GridPane();
+                        splResultGrid.add(new Label("Status:"), 0, 0);
+                        splResultGrid.add(new Label(splResult.solutionType), 1, 0);
+                    }
+
+                    setupResultScene(splResultGrid, resultTitle + " (" + splResult.methodUsed + ")");
+                    break;
+                    
+                default:
+                    showErrorDialog("Error", "Operasi tidak dikenal."); return;
+            }
+
+            System.out.println("==================================================");
+            System.out.println("Perhitungan Selesai.");
+
+        } catch (NumberFormatException e) {
+            String errorMsg = e.getMessage().contains(":") ? e.getMessage() : "Pastikan semua input angka diisi dengan benar.";
+            showErrorDialog("Input Angka Invalid", errorMsg);
+            System.out.println("Error: " + e.getMessage());
+        } catch (IllegalArgumentException e) {
+            showErrorDialog("Error Input Matriks", e.getMessage());
+            System.out.println("Error: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Gagal Menghitung: " + e.getMessage());
+            e.printStackTrace(System.out); 
+            showErrorDialog("Gagal Menghitung", "Gagal menghitung operasi " + selectedOperation + ". Detail di Log Area.");
+        }
+    }
+
+    // Utility Parsing Matriks (Diperbarui untuk keandalan)
+    private double[][] parseMatrixInput(String text) throws NumberFormatException, IllegalArgumentException {
+        String cleanedText = text.trim();
+        if (cleanedText.isEmpty()) {
+            throw new IllegalArgumentException("Input matriks tidak boleh kosong.");
+        }
+
+        String[] rows = cleanedText.split("\\n");
+        rows = java.util.Arrays.stream(rows).filter(s -> !s.trim().isEmpty()).toArray(String[]::new);
+
+        if (rows.length == 0) throw new IllegalArgumentException("Input matriks tidak valid atau kosong.");
+
+        int numRows = rows.length;
+        int numCols = -1;
+
+        double[][] matrixData = new double[numRows][];
+
+        for (int i = 0; i < numRows; i++) {
+            // Gunakan regex untuk memisahkan berdasarkan spasi dan menghilangkan multiple spaces/empty strings
+            String[] elements = rows[i].trim().split("\\s+");
+            
+            // Filter lagi untuk memastikan tidak ada string kosong
+            elements = java.util.Arrays.stream(elements).filter(s -> !s.isEmpty()).toArray(String[]::new);
+
+            if (numCols == -1) {
+                numCols = elements.length;
+                if (numCols == 0) {
+                    throw new IllegalArgumentException("Baris pertama kosong. Matriks tidak valid.");
+                }
+                matrixData[i] = new double[numCols];
+            } else if (elements.length != numCols) {
+                throw new IllegalArgumentException("Jumlah kolom tidak konsisten antar baris. Baris " + (i + 1) + " memiliki " + elements.length + " kolom, seharusnya " + numCols + ".");
+            } else {
+                matrixData[i] = new double[numCols];
+            }
+            
+            for (int j = 0; j < numCols; j++) {
+                try {
+                    matrixData[i][j] = Double.parseDouble(elements[j]);
+                } catch (NumberFormatException e) {
+                    throw new NumberFormatException("Elemen matriks di baris " + (i+1) + " kolom " + (j+1) + " ('" + elements[j] + "') bukan angka yang valid.");
+                }
+            
+            }
+        }
+        return matrixData;
+
+    }
+
+    // Utility Error Handling (Tanpa perubahan)
+    private void showErrorDialog(String title, String message) {
+        Stage errorStage = new Stage();
+        VBox errorLayout = new VBox(15, new Label(message), new Button("OK"));
+        errorLayout.setAlignment(Pos.CENTER);
+        errorLayout.setPadding(new Insets(20));
+        
+        Button okButton = (Button) errorLayout.getChildren().get(1);
+        okButton.setOnAction(e -> errorStage.close());
+        
+        errorStage.setTitle(title);
+        errorStage.setScene(new Scene(errorLayout, 350, 150));
+        errorStage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}

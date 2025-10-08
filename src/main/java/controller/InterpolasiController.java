@@ -23,7 +23,7 @@ public class InterpolasiController {
             Matrix result = bi.getControlPoints(points);
             return result;
         } else {
-            // Metode Polinomial/Lagrange dipilih (Memerlukan nilai X prediksi)
+            // metode polinomial
             System.out.println("Metode dipilih: Polinomial/Lagrange (dengan X Prediksi = " + predictX + ")");
             
             // Panggil fungsi Polinomial
@@ -33,7 +33,7 @@ public class InterpolasiController {
         }
     }
 
-    // Buat menampung titik data
+    // buat menampung titik data
     public Matrix inputSamples () {
         System.out.print("Masukkan jumlah titik sampel : ");
         int n = input.nextInt();

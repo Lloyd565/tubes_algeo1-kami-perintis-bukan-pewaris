@@ -1,71 +1,71 @@
-// package models.RegresiBerganda;
+package models.RegresiBerganda;
 
-// import controller.RegresiController;
-// import controller.RegresiController.ParsedData;
-// import datatypes.Matrix;
-// import helpers.MonomialHelper;
+import controller.RegresiController;
+import datatypes.Matrix;
+import helpers.MonomialHelper;
 
-// import java.io.FileWriter;
-// import java.io.IOException;
-// import java.util.List;
-// import java.util.Scanner;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.List;
+import java.util.Scanner;
 
-// public class driverPolynomialRegression {
-    
-//     public static void main(String[] args) {
-//         RegresiController rc = new RegresiController();
-//         MonomialHelper mh = new MonomialHelper();
+import controller.RegresiController.FileData;
 
-//         try {
-//             //Baca file input
-//             String filename = "test/PolynomialRegression/regresi_input.txt";
-//             ParsedData data = rc.parseFile(filename);
+public class driverPolynomialRegression {
+    public static void main(String[] args) {
+        RegresiController rc = new RegresiController();
+        MonomialHelper mh = new MonomialHelper();
 
-//             //Bangun matriks X
-//             List<int[]> basis = mh.generateMonomials(data.M.colEff, data.degree);
-//             Matrix X = rc.buildMatrixX(data.M, data.degree);
+        try {
+            //Baca file input
+            String filename = "test/PolynomialRegression/regresi_input.txt";
+            FileData data = rc.parseFile(filename);
 
-//             //Hitung koefisien
-//             PolynomialRegression pr = new PolynomialRegression();
-//             Matrix a = pr.PolynomRegCoff(X, data.b);
+            //Bangun matriks X
+            List<int[]> basis = mh.generateMonomials(data.M.colEff, data.degree);
+            Matrix X = rc.buildMatrixX(data.M, data.degree);
 
-//             //Ambil hasil koefisien ke array double
-//             double[] coeffs = new double[a.rowEff];
-//             for (int i = 0; i < a.rowEff; i++) {
-//                 coeffs[i] = a.matrix[i][0];
-//             }
+            //Hitung koefisien
+            PolynomialRegression pr = new PolynomialRegression();
+            Matrix a = pr.PolynomRegCoff(X, data.b);
 
-//             //5. Bangun persamaan regresi
-//             String[] vars = new String[data.M.colEff];
-//             for (int i = 0; i < vars.length; i++) vars[i] = "x" + (i+1);
+            //Ambil hasil koefisien ke array double
+            double[] coeffs = new double[a.rowEff];
+            for (int i = 0; i < a.rowEff; i++) {
+                coeffs[i] = a.matrix[i][0];
+            }
 
-//             String equation = rc.buildEquation(coeffs, basis, vars);
+            //5. Bangun persamaan regresi
+            String[] vars = new String[data.M.colEff];
+            for (int i = 0; i < vars.length; i++) vars[i] = "x" + (i+1);
 
-//             // Tampilin ke layar
-//             System.out.println("Persamaan regresi:");
-//             System.out.println("y = " + equation);
+            String equation = rc.buildEquation(coeffs, basis, vars);
 
-//             // === 7. Simpan ke file output ===
-//             try (FileWriter fw = new FileWriter("test/PolynomialRegression/regresi_output.txt")) {
-//                 fw.write("Input data (n = " + data.M.rowEff + ", k = " + data.M.colEff + ", degree = " + data.degree + ")\n");
-//                 fw.write("Persamaan regresi:\n");
-//                 fw.write("y = " + equation + "\n");
-//             }
+            // Tampilin ke layar
+            System.out.println("Persamaan regresi:");
+            System.out.println("y = " + equation);
 
-//             System.out.println("\nHasil sudah disimpan ke regresi_output.txt");
+            // === 7. Simpan ke file output ===
+            try (FileWriter fw = new FileWriter("test/PolynomialRegression/regresi_output.txt")) {
+                fw.write("Input data (n = " + data.M.rowEff + ", k = " + data.M.colEff + ", degree = " + data.degree + ")\n");
+                fw.write("Persamaan regresi:\n");
+                fw.write("y = " + equation + "\n");
+            }
 
-//             // === 8. Opsional: prediksi nilai baru ===
-//             Scanner input = new Scanner(System.in);
-//             System.out.print("\nMasukkan nilai x (dipisahkan spasi): ");
-//             String[] parts = input.nextLine().trim().split("\\s+");
-//             double[] x = new double[parts.length];
-//             for (int i = 0; i < parts.length; i++) x[i] = Double.parseDouble(parts[i]);
+            System.out.println("\nHasil sudah disimpan ke regresi_output.txt");
 
-//             double ypred = pr.predict(coeffs, basis, x);
-//             System.out.println("Prediksi y = " + ypred);
+            // === 8. Opsional: prediksi nilai baru ===
+            Scanner input = new Scanner(System.in);
+            System.out.print("\nMasukkan nilai x (dipisahkan spasi): ");
+            String[] parts = input.nextLine().trim().split("\\s+");
+            double[] x = new double[parts.length];
+            for (int i = 0; i < parts.length; i++) x[i] = Double.parseDouble(parts[i]);
 
-//         } catch (IOException e) {
-//             e.printStackTrace();
-//         }
-//     }
-// }
+            double ypred = pr.predict(coeffs, basis, x);
+            System.out.println("Prediksi y = " + ypred);
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+}

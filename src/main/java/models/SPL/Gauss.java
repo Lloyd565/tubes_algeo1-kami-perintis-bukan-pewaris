@@ -31,7 +31,7 @@ public class Gauss {
             for (int k = i + 1;k< res.rowEff; k++){
                 double factor = res.matrix[k][i] / res.matrix[i][i];
                 res = obe.subMultiplyRow(res, k, i, factor);
-                System.out.println("Mengurangi baris " + k + " dengan baris " + i + " dikali " + factor );
+                System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", k+1, i+1, factor);
             }
         }
         return new FormatOBEGauss(res,multiplierList,countSwitch,countMultiply);

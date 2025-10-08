@@ -49,13 +49,13 @@ public class RegresiController {
     }
 
     /** Inner class untuk menyimpan data yang dibaca dari file input */
-    public class FileData { // Diganti dari ParsedData
+    public class FileData { 
         public Matrix M;      // variabel independen
         public Matrix b;      // variabel dependen
         public int degree;    // derajat polinomial
     }
     
-    // --- Metode Utama Perhitungan Regresi ---
+    //Metode Utama Perhitungan Regresi
     
     public RegresiResult calculateRegression(Matrix M, Matrix b, int degree) throws Exception {
         System.out.println("Tahap 1: Membangun Matriks Koefisien X (Basis Monomial)");
@@ -155,7 +155,7 @@ public class RegresiController {
                 if (c < 0) sb.append("-");
             }
 
-            sb.append(String.format("%.4f", Math.abs(c))); // Akurasi 4 angka di persamaan
+            sb.append(String.format("%.3f", Math.abs(c))); // Akurasi 4 angka di persamaan
 
             int[] exp = basis.get(i);
             boolean isConstant = true;
