@@ -3,23 +3,25 @@ package models.RegresiBerganda;
 import controller.RegresiController;
 import datatypes.Matrix;
 import helpers.MonomialHelper;
+import helpers.IOHelper;
 
 import java.io.FileWriter;
 import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 
-import controller.RegresiController.FileData;
+import helpers.IOHelper.FileData;
 
 public class driverPolynomialRegression {
     public static void main(String[] args) {
         RegresiController rc = new RegresiController();
         MonomialHelper mh = new MonomialHelper();
+        IOHelper io = new IOHelper();
 
         try {
             //Baca file input
             String filename = "test/PolynomialRegression/regresi_input.txt";
-            FileData data = rc.parseFile(filename);
+            FileData data = io.parseFileRegression(filename);
 
             //Bangun matriks X
             List<int[]> basis = mh.generateMonomials(data.M.colEff, data.degree);

@@ -15,7 +15,10 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+
+import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
 import java.util.Arrays;
@@ -25,7 +28,7 @@ public class MainLayout {
     // Field UI
     private StackPane rootStack = new StackPane();
     private GridPane initialGrid = new GridPane();
-    private TextArea matrixInputArea = new TextArea();
+    public TextArea matrixInputArea = new TextArea();
     private TextArea logArea = new TextArea();
     private TextField predictXInput = new TextField();
     private TextField degreeInput = new TextField("1"); 
@@ -38,6 +41,11 @@ public class MainLayout {
     private final Label degreeLabel = new Label("Derajat Polinomial:");
     private final Label predictXRegresiLabel = new Label("Nilai X Prediksi (pisahkan dengan spasi):");
     
+    //Bagian metode input
+    private final Button importButton = new Button("Import File") ;
+    private final Button eksportButton = new Button("Eksport File");
+    private final Button exportResultButton = new Button("Export Hasil");
+
     // Tombol Fitur (Sidebar)
     private final Button detButton = new Button("Determinan");
     private final Button invButton = new Button("Invers");
@@ -67,7 +75,7 @@ public class MainLayout {
         setupMethodButtons();
     }
 
-    // --- CONSOLE REDIRECTOR (Dipertahankan dari kode Anda yang berhasil) ---
+    // --- CONSOLE REDIRECTOR ---
     private class ConsoleRedirector extends PrintStream {
         private TextArea output;
         public ConsoleRedirector(TextArea output) {
@@ -95,6 +103,19 @@ public class MainLayout {
 
         calculateButton.setOnAction(e -> presenter.handleCalculate());
         backButton.setOnAction(e -> setupInitialScene(this.primaryStage)); 
+
+        importButton.setOnAction(e -> {
+            FileChooser fileChooser = new FileChooser();
+            fileChooser.setTitle("Pilih File Matriks (.txt)");
+            fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
+            File selectedFile = fileChooser.showOpenDialog(primaryStage);
+            if (selectedFile != null) {
+                presenter.handleImportFile(selectedFile.getAbsolutePath());
+            }
+        });
+
+        eksportButton.setOnAction(e -> presenter.handleExportFile());
+        exportResultButton.setOnAction(e -> presenter.handleExportResult());
 
         detButton.setOnAction(e -> { presenter.setCurrentFeature("Determinan"); presenter.updateView(); });
         invButton.setOnAction(e -> { presenter.setCurrentFeature("Invers"); presenter.updateView(); });
@@ -127,7 +148,7 @@ public class MainLayout {
         this.primaryStage = stage;
         // ... (Logika Setup Layout - Dihilangkan untuk keringkasan, diasumsikan sudah benar)
         
-        // Logika layout yang sebenarnya (didasarkan pada kode Anda yang berhasil)
+        // Logika layout 
         initialGrid.setVgap(15); initialGrid.setHgap(20);
         initialGrid.setAlignment(Pos.TOP_LEFT); initialGrid.setPadding(new Insets(20));
         initialGrid.getChildren().clear(); 
@@ -168,6 +189,9 @@ public class MainLayout {
         
         matrixInputArea.setPromptText("Contoh: 1 2 3 [spasi kolom]\n4 5 6 [enter baris]");
         matrixInputArea.setPrefHeight(100); initialGrid.add(matrixInputArea, 1, contentRow++); 
+
+        HBox fileBox = new HBox(10, importButton, eksportButton); fileBox.setAlignment(Pos.CENTER_LEFT);
+        initialGrid.add(fileBox, 1, contentRow++); GridPane.setHalignment(fileBox, HPos.LEFT);
         
         HBox predictXInterpBox = new HBox(10, predictXLabel, predictXInput); predictXInterpBox.setAlignment(Pos.CENTER_LEFT);
         initialGrid.add(predictXInterpBox, 1, contentRow++); GridPane.setHalignment(predictXInterpBox, HPos.LEFT);
@@ -192,7 +216,7 @@ public class MainLayout {
         
         if (stage.getScene() == null) {
             Scene scene = new Scene(rootStack, 900, 750); 
-            stage.setTitle("Kalkulator Matriks (MVP Mode)");
+            stage.setTitle("Kalkulator Matriks (MVC Mode)");
             stage.setScene(scene);
         }
         stage.show();
@@ -201,7 +225,7 @@ public class MainLayout {
     // --- METODE UPDATE VIEW PUBLIK ---
     
     public void updateView(String currentFeature, String detMethod, String invMethod, String interMethod, String splMethod) {
-        // Implementasi logika updateView dari kode Anda yang berhasil
+        // Implementasi logika updateView
         String selectedSubMethod = this.getSelectedMethod(currentFeature, detMethod, invMethod, interMethod, splMethod);
 
         // 1. Mengatur Style Tombol Fitur (Sidebar)
@@ -279,24 +303,30 @@ public class MainLayout {
     
     // --- METODE RESULT (Disederhanakan untuk keringkasan) ---
     public void setupResultScene(GridPane resultContentGrid, String title) {
-         initialGrid.getChildren().removeIf(node -> {
-             Integer rowIndex = GridPane.getRowIndex(node);
-             return rowIndex != null && rowIndex >= 10; 
-         });
-         
-         int row = 10;
-         Label titleLabel = new Label("Hasil Operasi: " + title);
-         titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
-         initialGrid.add(titleLabel, 1, row++);
-         GridPane.setHalignment(titleLabel, HPos.CENTER);
-         
-         GridPane.setMargin(resultContentGrid, new Insets(10, 0, 10, 0));
-         initialGrid.add(resultContentGrid, 1, row++); 
-         GridPane.setHalignment(resultContentGrid, HPos.CENTER);
-         
-         GridPane.setMargin(backButton, new Insets(10, 0, 0, 0));
-         initialGrid.add(backButton, 1, row);
-         GridPane.setHalignment(backButton, HPos.CENTER);
+        initialGrid.getChildren().removeIf(node -> {
+            Integer rowIndex = GridPane.getRowIndex(node);
+            return rowIndex != null && rowIndex >= 10; 
+        });
+        
+        int row = 10;
+        Label titleLabel = new Label("Hasil Operasi: " + title);
+        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14pt;");
+        initialGrid.add(titleLabel, 1, row++);
+        GridPane.setHalignment(titleLabel, HPos.CENTER);
+        
+        GridPane.setMargin(resultContentGrid, new Insets(10, 0, 10, 0));
+        initialGrid.add(resultContentGrid, 1, row++); 
+        GridPane.setHalignment(resultContentGrid, HPos.CENTER);
+        
+        GridPane.setMargin(backButton, new Insets(10, 0, 0, 0));
+        initialGrid.add(backButton, 1, row);
+        GridPane.setHalignment(backButton, HPos.CENTER);
+
+        HBox buttonBox = new HBox(10, exportResultButton, backButton);
+        buttonBox.setAlignment(Pos.CENTER);
+        GridPane.setMargin(buttonBox, new Insets(10, 0, 0, 0));
+        initialGrid.add(buttonBox, 1, row);
+        GridPane.setHalignment(buttonBox, HPos.CENTER);
     }
     
     public GridPane createSingleResultGrid(String title, double value) { /* ... implementasi ... */ 
@@ -331,6 +361,9 @@ public class MainLayout {
     public String getDegreeInputText() { return degreeInput.getText(); }
     public String getPredictXRegresiInputText() { return predictXRegresiInput.getText(); }
     public void clearLog() { logArea.clear(); }
+    public void setDegreeInput(String value) {degreeInput.setText(value); }
+    public void setPredictXRegresiInput(String value) {predictXRegresiInput.setText(value); }
+    
     public void showErrorDialog(String title, String message) { /* ... implementasi ... */ 
         // Logika Error Dialog
         Stage errorStage = new Stage();

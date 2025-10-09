@@ -2,10 +2,13 @@ package GUI;
 
 import javafx.application.Platform;
 import javafx.scene.layout.GridPane;
+import javafx.stage.FileChooser;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.stream.DoubleStream;
+import java.util.stream.Collectors;
 
 // Import Controller dan Model (Asumsi file-file ini ada)
 import controller.MatrixController;
@@ -17,6 +20,12 @@ import controller.SPLController;
 import controller.SPLController.SPLSolution; 
 import controller.MatrixModel;
 import datatypes.Matrix;
+
+import java.io.File;
+//Import IO Helper
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import helpers.IOHelper;
 
 public class CalculationPresenter {
@@ -25,7 +34,10 @@ public class CalculationPresenter {
     private String detMethod = "Kofaktor";
     private String invMethod = "Adjoint";
     private String interMethod = "Polinomial";
-    private String splMethod = "Gauss"; 
+    private String splMethod = "Gauss";
+    private String lastSearchMethod = "";
+    private String lastInputMethod = "GUI Input";
+    private String lastResult = "";
 
     // Dependecysss
     private final MainLayout view; 
@@ -67,8 +79,129 @@ public class CalculationPresenter {
     }
     
     //Pindah ke Background Thread
-
     
+    public void handleImportFile(String filePath) {
+        try {
+            String content = Files.readString(Paths.get(filePath));
+            
+            // Parse file untuk deteksi format regresi
+            String[] lines = content.trim().split("\\n");
+            
+            // Filter baris kosong
+            List<String> nonEmptyLines = Arrays.stream(lines)
+                .map(String::trim)
+                .filter(line -> !line.isEmpty())
+                .collect(Collectors.toList());
+            
+            if (nonEmptyLines.isEmpty()) {
+                Platform.runLater(() -> view.showErrorDialog("File Kosong", "File tidak berisi data."));
+                return;
+            }
+            
+            // Cek apakah ini file regresi (baris terakhir hanya 1 angka)
+            String lastLine = nonEmptyLines.get(nonEmptyLines.size() - 1);
+            String[] lastLineParts = lastLine.trim().split("\\s+");
+            
+            boolean isRegressionFile = false;
+            String degreeValue = "";
+            StringBuilder matrixContent = new StringBuilder();
+            
+            // Jika baris terakhir hanya 1 angka, ini file regresi
+            if (lastLineParts.length == 1) {
+                try {
+                    // Validasi apakah benar angka
+                    Integer.parseInt(lastLineParts[0]);
+                    isRegressionFile = true;
+                    degreeValue = lastLineParts[0];
+                    
+                    // Ambil semua baris kecuali baris terakhir untuk matriks
+                    for (int i = 0; i < nonEmptyLines.size() - 1; i++) {
+                        matrixContent.append(nonEmptyLines.get(i));
+                        if (i < nonEmptyLines.size() - 2) {
+                            matrixContent.append("\n");
+                        }
+                    }
+                } catch (NumberFormatException e) {
+                    // Bukan file regresi, baris terakhir bukan angka
+                    isRegressionFile = false;
+                }
+            }
+            
+            // Jika bukan file regresi, gunakan semua content
+            if (!isRegressionFile) {
+                matrixContent = new StringBuilder(content);
+            }
+            
+            final boolean finalIsRegressionFile = isRegressionFile;
+            final String finalDegreeValue = degreeValue;
+            final String finalMatrixContent = matrixContent.toString();
+            
+            Platform.runLater(() -> {
+                view.clearLog();
+                System.out.println("File berhasil diimpor: " + filePath);
+                
+                if (finalIsRegressionFile) {
+                    System.out.println("Terdeteksi sebagai file REGRESI");
+                    System.out.println("Derajat Polinomial: " + finalDegreeValue);
+                    
+                    // Set matriks data (tanpa baris derajat)
+                    view.matrixInputArea.setText(finalMatrixContent);
+                    
+                    // Set derajat ke field yang sesuai
+                    view.setDegreeInput(finalDegreeValue);
+                    
+                    // Otomatis pindah ke fitur Regresi
+                    setCurrentFeature("Regresi");
+                    updateView();
+                    
+                    System.out.println("Data matriks dan derajat telah dipisahkan.");
+                } else {
+                    System.out.println("File diimpor sebagai matriks biasa");
+                    view.matrixInputArea.setText(finalMatrixContent);
+                }
+                
+                lastInputMethod = "File: " + Paths.get(filePath).getFileName().toString();
+            });
+            
+        } catch (IOException e) {
+            Platform.runLater(() -> view.showErrorDialog("Gagal Membaca File", "Tidak dapat membaca file: " + filePath));
+            e.printStackTrace(System.out);
+        }
+    }
+
+    public void handleExportFile() {
+    // Sederhana: menyimpan isi matrixInputArea ke file baru
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Simpan Matriks ke File");
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Text Files", "*.txt"));
+        File saveFile = fileChooser.showSaveDialog(null);
+        if (saveFile != null) {
+            try {
+                Files.writeString(Paths.get(saveFile.getAbsolutePath()), view.getMatrixInputText());
+                Platform.runLater(() -> System.out.println("File berhasil disimpan ke: " + saveFile.getAbsolutePath()));
+            } catch (IOException e) {
+                Platform.runLater(() -> view.showErrorDialog("Gagal Menyimpan File", e.getMessage()));
+            }
+        }
+    }
+
+    public void handleExportResult() {
+        if (lastResult.isEmpty()) {
+            Platform.runLater(() -> view.showErrorDialog("Tidak Ada Hasil", "Belum ada hasil perhitungan untuk diekspor."));
+            return;
+        }
+        
+        new Thread(() -> {
+            try {
+                IOHelper.outputFile(lastSearchMethod, lastInputMethod, lastResult);
+                Platform.runLater(() -> System.out.println("Hasil berhasil diekspor ke file."));
+            } catch (IOException e) {
+                Platform.runLater(() -> view.showErrorDialog("Gagal Ekspor", "Gagal menyimpan hasil: " + e.getMessage()));
+                e.printStackTrace(System.out);
+            }
+        }).start();
+    }
+
     public void handleCalculate() {
         view.clearLog(); 
         
@@ -156,6 +289,10 @@ public class CalculationPresenter {
         }
         double det = controllerMatrix.calculateDeterminant(inputMatrix, selectedMethod);
         
+        //Simpan hasil untuk export file
+        lastSearchMethod = "Determinan - Metode " + selectedMethod;
+        lastResult = String.format("Nilai Determinan : %.3f", det);
+        
         Platform.runLater(() -> {
             GridPane detResult = view.createSingleResultGrid("Nilai Determinan", det);
             view.setupResultScene(detResult, currentFeature + " (" + selectedMethod + ")");
@@ -179,6 +316,10 @@ public class CalculationPresenter {
             Platform.runLater(() -> view.showErrorDialog("Error Internal", "Perhitungan invers gagal. Cek log.")); return;
         }
         
+        // Simpan hasil untuk export
+        lastSearchMethod = "Invers - Metode " + selectedMethod;
+        lastResult = "Matriks Invers:\n" + formatMatrix(inversResult.matrix);
+
         Platform.runLater(() -> {
             GridPane invResult = view.createResultMatrixGrid(inversResult.matrix);
             view.setupResultScene(invResult, currentFeature + " (" + selectedMethod + ")");
@@ -203,6 +344,16 @@ public class CalculationPresenter {
 
         Matrix interpolasiResult = interpolasiController.calculateInterpolasi(inputMatrix, predictX);
         
+        // Simpan hasil untuk export
+        lastSearchMethod = "Interpolasi - Metode " + selectedMethod;
+        if (selectedMethod.equals("Bezier")) {
+            lastResult = "Titik Kontrol Bezier:\n" + formatMatrix(interpolasiResult.matrix);
+        } else {
+            double predictedY = interpolasiResult.matrix[0][1];
+            lastResult = "Koefisien Polinomial:\n" + formatMatrix(interpolasiResult.matrix) + 
+                        "\n\nPrediksi untuk X = " + predictX + ": Y = " + String.format("%.3f", predictedY);
+        }
+
         Platform.runLater(() -> {
             if (selectedMethod.equals("Bezier")) {
                 GridPane bResult = view.createResultMatrixGrid(interpolasiResult.matrix);
@@ -241,6 +392,17 @@ public class CalculationPresenter {
         final double[] xPredict = parseRegressionPredictX(predictXRegresiText, numVarX);
         final int finalDegree = degree;
 
+        // Simpan hasil untuk export
+        lastSearchMethod = "Regresi Linear - Derajat " + degree;
+        StringBuilder resultBuilder = new StringBuilder();
+        resultBuilder.append("Persamaan Regresi:\n").append(regResult.equation).append("\n");
+        if (xPredict != null) {
+            double predictedY = regresiController.predict(regResult, xPredict);
+            resultBuilder.append("\nPrediksi untuk X = ").append(Arrays.toString(xPredict))
+                        .append(": Y = ").append(String.format("%.3f", predictedY));
+        }
+        lastResult = resultBuilder.toString();
+
         Platform.runLater(() -> {
             GridPane regresiResultGrid = createRegressionResultGrid(regResult, finalDegree, xPredict);
             view.setupResultScene(regresiResultGrid, currentFeature + " (Least Squares)");
@@ -273,6 +435,24 @@ public class CalculationPresenter {
 
         SPLSolution splResult = splController.solveSPL(inputMatrix, methodCode);
         
+        // Simpan hasil untuk export
+        lastSearchMethod = "SPL - Metode " + splResult.methodUsed;
+        StringBuilder resultBuilder = new StringBuilder();
+        resultBuilder.append("Tipe Solusi: ").append(splResult.solutionType).append("\n\n");
+        
+        if (splResult.type == 1) {
+            resultBuilder.append("Solusi:\n");
+            for (int i = 0; i < splResult.singleSolution.length; i++) {
+                resultBuilder.append(String.format("x%d = %.3f\n", i + 1, splResult.singleSolution[i]));
+            }
+        } else if (splResult.type == 2 && (selectedMethod.equals("Gauss") || selectedMethod.equals("Gauss-Jordan-SPL"))) {
+            resultBuilder.append("Solusi Parametrik:\n");
+            for (String sol : splResult.parametricSolutions) {
+                resultBuilder.append(sol).append("\n");
+            }
+        }
+        lastResult = resultBuilder.toString();
+
         Platform.runLater(() -> {
             GridPane splResultGrid = createSPLResultGrid(splResult, selectedMethod);
             view.setupResultScene(splResultGrid, currentFeature + " (" + splResult.methodUsed + ")");
@@ -305,6 +485,18 @@ public class CalculationPresenter {
             case "SPL" -> splMethod;
             default -> interMethod; 
         };
+    }
+
+    private String formatMatrix(double[][] matrix) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < matrix.length; i++) {
+            for (int j = 0; j < matrix[i].length; j++) {
+                sb.append(String.format("%.3f", matrix[i][j]));
+                if (j < matrix[i].length - 1) sb.append("\t");
+            }
+            if (i < matrix.length - 1) sb.append("\n");
+        }
+        return sb.toString();
     }
     
     //Fungsi yang mengubah text menjadi matrix dengan menggunakan regex
