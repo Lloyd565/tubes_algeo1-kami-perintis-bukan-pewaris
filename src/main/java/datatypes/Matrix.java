@@ -119,7 +119,7 @@ public class Matrix {
     public void writeMatrix(Matrix M){
         for (int i = 0; i < M.rowEff; i++) {
             for (int j = 0; j < M.colEff; j++) {
-                System.out.print(M.matrix [i][j]);
+                System.out.printf("%.3f",M.matrix [i][j]);
                 System.out.print(" ");
             }
             System.out.println();

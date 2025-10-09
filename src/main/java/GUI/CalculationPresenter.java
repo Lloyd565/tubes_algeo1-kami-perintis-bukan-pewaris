@@ -185,7 +185,6 @@ public class CalculationPresenter {
         if (colEff != 2) {
             Platform.runLater(() -> view.showErrorDialog("Error Dimensi", "Interpolasi memerlukan matriks N x 2 (X dan Y).")); return;
         }
-        
         final double predictX; 
         if (!selectedMethod.equals("Bezier")) { 
             String xInputText = view.getPredictXInputText().trim();
@@ -204,12 +203,25 @@ public class CalculationPresenter {
                 GridPane bResult = view.createResultMatrixGrid(interpolasiResult.matrix);
                 view.setupResultScene(bResult, currentFeature + " (Bezier - Titik Kontrol)");
             } else {
+                double[] listKoef = interpolasiController.getKoefList(inputMatrix);
+                String equation =interpolasiController.createPolynomialEquationString(listKoef); 
+                
+                // 2. Ambil hasil prediksi Y dari hasil (asumsi ada di [0][1] berdasarkan kode lama)
                 double predictedY = interpolasiResult.matrix[0][1]; 
+                
                 GridPane mainResultGrid = new GridPane();
-                mainResultGrid.add(new javafx.scene.control.Label("Koefisien Polinomial:"), 0, 0);
-                mainResultGrid.add(view.createResultMatrixGrid(interpolasiResult.matrix), 0, 1);
+                
+                // Persamaan interpolasi y(x)
+                String pembuka = "Persamaan interpolasi y(x) dengan metode " + selectedMethod;
+                String keyText = "Nilai Y untuk X=" + String.format("%.3f", predictX) + " adalah " +String.format("%.3f", predictedY);
+                mainResultGrid.add(new javafx.scene.control.Label(pembuka), 0, 0);
+                mainResultGrid.add(new javafx.scene.control.Label(equation), 0, 1);
+                // Hasil evaluasi y(t) untuk x_t tertentu
                 mainResultGrid.add(new javafx.scene.control.Label("Hasil Prediksi:"), 0, 2);
-                mainResultGrid.add(view.createSingleResultGrid("Y untuk X=" + predictX, predictedY), 0, 3);
+                
+                // view.createSingleResultGrid untuk output prediksi dengan format yang diminta
+                mainResultGrid.add(new javafx.scene.control.Label(keyText),0,3);
+                
                 view.setupResultScene(mainResultGrid, currentFeature + " (" + selectedMethod + ")");
             }
         });

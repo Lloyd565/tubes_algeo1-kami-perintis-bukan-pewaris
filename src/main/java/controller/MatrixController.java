@@ -1,6 +1,5 @@
 package controller;
 import datatypes.Matrix;
-import javafx.scene.control.TextField;
 import models.Determinan.Determinan;
 
 public class MatrixController {

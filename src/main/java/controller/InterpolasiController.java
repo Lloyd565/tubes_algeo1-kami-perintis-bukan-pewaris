@@ -7,6 +7,7 @@ import models.Interpolasi.Polinomial;
 public class InterpolasiController {
     public Scanner input = new Scanner(System.in);
     public BezierInterpolation bi = new BezierInterpolation();
+    Polinomial polinomial = new Polinomial();
 
     /**
      * Menghitung interpolasi berdasarkan metode yang dipilih secara implisit oleh nilai predictX.
@@ -15,11 +16,9 @@ public class InterpolasiController {
      * @return Matriks hasil (koefisien + prediksi Y untuk Polinomial/Lagrange, atau Titik Kontrol untuk Bezier).
      */
     public Matrix calculateInterpolasi(Matrix points, double predictX) {
-        // PERBAIKAN: Menggunakan Double.isNaN() untuk mendeteksi metode Bezier
         if (Double.isNaN(predictX)) {
             // Metode Bezier dipilih (Tidak memerlukan nilai X prediksi)
             System.out.println("Metode dipilih: Bezier (Menghitung Titik Kontrol)");
-            // Panggil fungsi Bezier
             Matrix result = bi.getControlPoints(points);
             return result;
         } else {
@@ -27,7 +26,6 @@ public class InterpolasiController {
             System.out.println("Metode dipilih: Polinomial/Lagrange (dengan X Prediksi = " + predictX + ")");
             
             // Panggil fungsi Polinomial
-            Polinomial polinomial = new Polinomial();
             Matrix result = polinomial.interpolasiPolinomial(points, predictX);
             return result;
         }
@@ -42,5 +40,76 @@ public class InterpolasiController {
         Matrix samples = new Matrix(n, 2);
         samples.readMatrix(n, 2);
         return samples;
+    }
+    // Fungsi untuk mengubah koefisien interpolasi menjadi string persamaan
+    public String createPolynomialEquationString(double[] koefisienArray) {
+        if (koefisienArray == null || koefisienArray.length == 0) {
+            return "y(x) = Tidak ada persamaan koefisien.";
+        }
+        
+        int n = koefisienArray.length;
+        StringBuilder sb = new StringBuilder();
+        boolean firstTermFound = false;
+        final double EPSILON = 1e-9; // Toleransi untuk memeriksa nol
+
+        // Iterasi dari suku berderajat tertinggi (x^(n-1)) ke suku konstanta (x^0)
+        for (int i = n - 1; i >= 0; i--) {
+            // *** PERBAIKAN 1: Mengakses koefisien di indeks 'i' ***
+            double koef = koefisienArray[i]; 
+            
+            // Hanya tampilkan jika koefisien tidak mendekati nol
+            if (Math.abs(koef) > EPSILON) { 
+                
+                // Tambahkan tanda (+) atau (-)
+                if (firstTermFound) {
+                    // Tambahkan tanda hanya jika ini bukan suku pertama
+                    String sign = koef > 0 ? " + " : " - ";
+                    sb.append(sign);
+                } else if (koef < 0) {
+                     // Suku pertama negatif
+                     sb.append("-");
+                }
+                
+                double absKoef = Math.abs(koef);
+                String koefString;
+                
+                if (i == 0) { // Suku konstanta
+                    // Tampilkan konstanta dengan format 3 desimal
+                    koefString = String.format("%.3f", absKoef); 
+                } 
+                // *** PERBAIKAN 2: Pengecekan Koefisien 1 atau -1 ***
+                else if (Math.abs(absKoef - 1.0) < EPSILON) { 
+                    // Koefisien adalah 1 atau -1, jangan tampilkan angkanya (misal: hanya tulis "x")
+                    koefString = ""; 
+                } 
+                else { // Koefisien lainnya
+                    // Tampilkan koefisien dengan format 3 desimal
+                    koefString = String.format("%.3f", absKoef);
+                }
+                
+                sb.append(koefString);
+
+                // Tambahkan x^i
+                if (i == 1) {
+                    sb.append("x");
+                } else if (i > 1) {
+                    sb.append("x^").append(i);
+                }
+                
+                firstTermFound = true;
+            }
+        }
+        
+        // Penanganan kasus jika semua koefisien nol
+        if (!firstTermFound) {
+             return "y(x) = 0.000";
+        }
+        
+        // Tambahkan "y(x) = " di depan hasil yang sudah bersih
+        return "y(x) = " + sb.toString();
+    }
+
+    public double[] getKoefList (Matrix m){
+        return polinomial.getListKoefiesien(m);
     }
 }

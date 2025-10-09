@@ -22,7 +22,8 @@ public class Gauss {
             }
             if (rowMax != i) {
                 res = obe.swapRows(res, i, rowMax);
-                System.out.println("Menukar baris " + i + " dengan baris " + rowMax);
+                System.out.println("Menukar baris " + (i+1) + " dengan baris " + (rowMax+1));
+                matrix.writeMatrix(res);
                 countSwitch ++;
             }
             if (res.matrix[i][i] == 0) {
@@ -32,6 +33,7 @@ public class Gauss {
                 double factor = res.matrix[k][i] / res.matrix[i][i];
                 res = obe.subMultiplyRow(res, k, i, factor);
                 System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", k+1, i+1, factor);
+                matrix.writeMatrix(res);
             }
         }
         return new FormatOBEGauss(res,multiplierList,countSwitch,countMultiply);

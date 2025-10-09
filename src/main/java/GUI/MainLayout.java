@@ -52,7 +52,6 @@ public class MainLayout {
     private final Button btnAdjoint = new Button("Adjoint");
     private final Button btnGaussJordan = new Button("Gauss-Jordan");
     private final Button btnPolinomial = new Button("Polinomial");
-    private final Button btnLagrange = new Button("Lagrange");
     private final Button btnBezier = new Button("Bezier");
     private final Button btnSPLGauss = new Button("Gauss");
     private final Button btnSPLGaussJordan = new Button("Gauss-Jordan-SPL");
@@ -107,7 +106,6 @@ public class MainLayout {
         btnAdjoint.setOnAction(e -> { presenter.setInvMethod("Adjoint"); presenter.updateView(); });
         btnGaussJordan.setOnAction(e -> { presenter.setInvMethod("Gauss-Jordan"); presenter.updateView(); });
         btnPolinomial.setOnAction(e -> { presenter.setInterMethod("Polinomial"); presenter.updateView(); });
-        btnLagrange.setOnAction(e -> { presenter.setInterMethod("Lagrange"); presenter.updateView(); });
         btnBezier.setOnAction(e -> { presenter.setInterMethod("Bezier"); presenter.updateView(); });
         btnSPLGauss.setOnAction(e -> { presenter.setSPLMethod("Gauss"); presenter.updateView(); });
         btnSPLGaussJordan.setOnAction(e -> { presenter.setSPLMethod("Gauss-Jordan-SPL"); presenter.updateView(); });
@@ -118,7 +116,7 @@ public class MainLayout {
     private void setupMethodButtons() {
         methodButtonBox.getChildren().addAll(
             btnKofaktor, btnOBE, btnAdjoint, btnGaussJordan, 
-            btnPolinomial, btnLagrange, btnBezier,
+            btnPolinomial, btnBezier,
             btnSPLGauss, btnSPLGaussJordan, btnSPLCramer, btnSPLInvers
         );
     }

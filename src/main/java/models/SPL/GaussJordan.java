@@ -9,11 +9,11 @@ public class GaussJordan {
         Operators op = new Operators();
         OBE obe = new OBE();
         Matrix res = op.copyMatrix(matrix);
-
         for (int i = res.rowEff - 1; i >= 0 ; i--) {
             // Normalisasi agar lead 1
             double pivot = res.matrix[i][i];
             System.out.printf("Mengalikan baris %d dengan %.3f\n",i+1,pivot);
+            matrix.writeMatrix(res);
             if (Math.abs(pivot) > 1e-9) {
                 for (int j = 0; j < res.colEff; j++) {
                     res.matrix[i][j] /= pivot;
