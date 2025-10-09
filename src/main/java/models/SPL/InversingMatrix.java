@@ -7,67 +7,57 @@ import models.Determinan.Determinan;
 public class InversingMatrix {
     Operators op = new Operators();
     AugmentedMethod inv = new AugmentedMethod();
-
+    
+    // Asumsi M adalah Matriks Augmentasi [A|B]
     public Matrix InversingMethod(Matrix M)
     {
-        Matrix M1 = op.removeLastColumn(M);
-        Matrix M2 = op.getLastColumn(M);
+        System.out.println("Memulai Penyelesaian SPL menggunakan Metode Invers");
         
+        // 1. Pisahkan A dan B
+        System.out.println("Memisahkan Matriks Augmentasi [A|B] menjadi Matriks Koefisien A dan Matriks Hasil B.");
+        Matrix M1 = op.removeLastColumn(M); // Matriks Koefisien (A)
+        Matrix M2 = op.getLastColumn(M);    // Matriks Hasil (B)
+        
+        System.out.printf("   Matriks A: %d×%d. Matriks B: %d×%d.\n", M1.rowEff, M1.colEff, M2.rowEff, M2.colEff);
+
+        //Cek Matriks Persegi
         if (!M1.isMatrixSquare(M1))
         {
-            System.out.println("ERROR: Matriks koefisien harus persegi (n×n) untuk metode invers.");
+            System.out.println("ERROR: Matriks koefisien A harus persegi (n×n) untuk metode invers.");
             System.out.println("Matriks saat ini: " + M1.rowEff + "×" + M1.colEff);
             return null;
         }
 
+        //Cek Determinan (Singularitas)
+        System.out.println("2. Memeriksa singularitas Matriks A (Det A).");
         Determinan det = new Determinan();
+        
+        // Asumsi cofactorExpansion akan mencetak langkah-langkahnya sendiri
         double detValue = det.cofactorExpansion(M1);
         
         if (Math.abs(detValue) < 1e-12)
         {
-            System.out.println("ERROR: Matriks singular (det = 0), tidak dapat diinvers.");
-            System.out.println("SPL tidak memiliki solusi unik.");
+            System.out.printf("ERROR: Matriks singular (det = %.3e), SPL tidak memiliki solusi unik.\n", detValue);
             return null;
         }
         
+        //Hitung Invers
+        System.out.println("Matriks non-singular. Menghitung Invers Matriks A (A_inv).");
+        // Asumsi InverseMatrix akan mencetak langkah-langkahnya sendiri
         Matrix inverseM1 = inv.InverseMatrix(M1);
+        
         if (inverseM1 == null)
         {
             System.out.println("ERROR: Gagal menghitung invers matriks.");
             return null;
         }
+        System.out.printf("Invers Matriks A (%d×%d) berhasil diperoleh.\n", inverseM1.rowEff, inverseM1.colEff);
         
+        // 5. Hitung Solusi
+        System.out.println("Menghitung Solusi X = A_inv * B.");
+        // Asumsi multiplyMatrix akan mencetak langkah-langkahnya sendiri
         Matrix solution = op.multiplyMatrix(inverseM1, M2);
+
         return solution;
     }
 }
-
-// public class InversingMatrix {
-//     Operators op = new Operators();
-//     AugmentedMethod inv = new AugmentedMethod();
-//     GaussJordan gj = new GaussJordan();
-
-//     public Matrix InversingMethod (Matrix M)
-//     {
-//         M.writeMatrix(M);
-//         Matrix M1 = op.removeLastColumn(M);
-//         Matrix M2 = op.getLastColumn(M);
-//         if (M1.rowEff != M1.colEff)
-//         {
-//             System.out.println("Matriks perlu " + (M1.colEff - 1) + "persamaan untuk dapat dicari solusinya");
-//         }
-//         else if (!M1.isMatrixSquare(M1))
-//         {
-//             M2.writeMatrix(M2);
-//             M1.writeMatrix(M1);
-//             System.out.println("Tidak dapat memakai metode ini karena matriks bukan matriks persegi");
-//         }
-//         else
-//         {
-//             M1 = inv.InverseMatrix(M1);
-//             M2 = op.multiplyMatrix(M1, M2);
-//         }
-
-//         return M2;
-//     }
-// }

@@ -4,10 +4,6 @@ import datatypes.Matrix;
 import helpers.MonomialHelper;
 import models.RegresiBerganda.PolynomialRegression;
 
-import java.io.BufferedReader;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
@@ -56,7 +52,6 @@ public class RegresiController {
     }
     
     //Metode Utama Perhitungan Regresi
-    
     public RegresiResult calculateRegression(Matrix M, Matrix b, int degree) throws Exception {
         System.out.println("Tahap 1: Membangun Matriks Koefisien X (Basis Monomial)");
         Matrix X = buildMatrixX(M, degree);
@@ -92,56 +87,6 @@ public class RegresiController {
         System.out.println("Tahap 4: Melakukan Prediksi untuk input: " + Arrays.toString(x));
         return regresiModel.predict(result.coefficients, result.basis, x);
     }
-    
-    /** * Membaca dan mem-parsing data regresi dari file. 
-     * @param filename Nama file input.
-     * @return Objek FileData yang berisi matriks M, b, dan derajat polinomial.
-     */
-    public FileData parseFile(String filename) throws IOException {
-        List<double[]> rows = new ArrayList<>();
-        int degree = 0;
-
-        try (BufferedReader br = new BufferedReader(new FileReader(filename))) {
-            String line;
-            while ((line = br.readLine()) != null) {
-                line = line.trim();
-                if (line.isEmpty()) continue;
-
-                String[] parts = line.split("\\s+");
-
-                // cek apakah ini baris terakhir (derajat m)
-                if (parts.length == 1) {
-                    degree = Integer.parseInt(parts[0]);
-                } else {
-                    double[] nums = Arrays.stream(parts).mapToDouble(Double::parseDouble).toArray();
-                    rows.add(nums);
-                }
-            }
-        }
-
-        if (rows.isEmpty()) throw new IOException("File data kosong atau tidak valid.");
-
-        int n = rows.size();
-        int k = rows.get(0).length - 1; // k variabel independen, 1 variabel dependen
-
-        Matrix M = new Matrix(n, k);
-        Matrix b = new Matrix(n, 1);
-
-        for (int i = 0; i < n; i++) {
-            double[] row = rows.get(i);
-            for (int j = 0; j < k; j++) {
-                M.matrix[i][j] = row[j];
-            }
-            b.matrix[i][0] = row[k];
-        }
-
-        FileData result = new FileData();
-        result.M = M;
-        result.b = b;
-        result.degree = degree;
-        return result;
-    }
-
     
     public String buildEquation(double[] coeffs, List<int[]> basis, String[] vars) {
         StringBuilder sb = new StringBuilder();

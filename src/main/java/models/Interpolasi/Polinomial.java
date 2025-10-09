@@ -9,11 +9,14 @@ public class Polinomial {
         int n = points.rowEff;
         Matrix augmentedMatrix = new Matrix(n, n + 1);
         
-        // 1. Membangun Matriks Augmentasi [A | B]
+        
+        // Matriks Augmentasi [A | B]
         // Baris i: [x_i^0, x_i^1, x_i^2, ..., x_i^(n-1) | y_i]
         for(int i = 0; i < n; i++){
             double x = points.matrix[i][0];
             double y = points.matrix[i][1];
+            System.out.printf("-> Memproses titik data P%d (x=%.3f, y=%.3f):\n", i + 1, x, y);
+
             for(int j = 0; j < n; j++){
                 // Kolom j (j=0 adalah x^0=1, j=1 adalah x^1, dst.)
                 augmentedMatrix.matrix[i][j] = Math.pow(x, j);
@@ -22,10 +25,15 @@ public class Polinomial {
             augmentedMatrix.matrix[i][n] = y;
         }
         
+        System.out.printf("   Matriks Augmentasi %dx%d berhasil dibentuk.\n", n, n + 1);
+        
         // 2. Menyelesaikan SPL [A | B] menggunakan metode Gauss
+        System.out.println("Menyelesaikan SPL untuk mencari koefisien Polinomial c0, c1, ...");
         // Koefisien yang dikembalikan adalah [c0, c1, ..., c(n-1)]
         Gauss gauss = new Gauss();
         double[] coefficients = gauss.gaussMethod(augmentedMatrix);
+        
+        System.out.println("Koefisien Polinomial berhasil diperoleh.");
         
         return coefficients;
     }
@@ -38,17 +46,22 @@ public class Polinomial {
         // Menggunakan fungsi baru untuk mendapatkan koefisien
         double[] coefficients = getListKoefiesien(points); 
         
+        System.out.println("==================================================");
+        System.out.printf("Langkah Prediksi: Evaluasi Polinomial pada X = %.3f\n", predictX);
+        
         // 1. Evaluasi nilai Y (hasil)
         double result = 0.0;
         for(int i = 0; i < n; i++){
+            double term = coefficients[i] * Math.pow(predictX, i);
             // result = c0*x^0 + c1*x^1 + ...
-            result += coefficients[i] * Math.pow(predictX, i);
+            System.out.printf("-> Menambahkan Term c%d (%.3f) * (%.3f)^%d = %.3f\n", i, coefficients[i], predictX, i, term);
+            result += term;
         }
         
+        System.out.printf("Hasil Prediksi Y untuk X = %.3f adalah: %.3f\n", predictX, result);
+        System.out.println("==================================================");
+
         // 2. Menggabungkan koefisien dan hasil prediksi ke dalam Matrix output
-        // Struktur Matrix output: 
-        // Baris i, Kolom 0: Koefisien c_i
-        // Baris 0, Kolom 1: Hasil prediksi Y
         
         // Buat matriks hasil yang berukuran n x 2
         Matrix resultMatrix = new Matrix(n, 2);
@@ -61,10 +74,6 @@ public class Polinomial {
         // Baris 0, Kolom 1 menyimpan hasil prediksi Y
         resultMatrix.matrix[0][1] = result;
         
-        // Catatan: Baris-baris lain pada Kolom 1 tidak digunakan/dibiarkan 0.
-        // Jika Anda ingin koefisien menjadi matriks kolom 1xN, Anda harus mengubah struktur ini.
-        // Saat ini mengikuti struktur yang disiratkan di CalculationPresenter.java:
-        // double predictedY = interpolasiResult.matrix[0][1];
         
         return resultMatrix;
     }

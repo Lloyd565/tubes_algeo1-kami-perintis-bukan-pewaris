@@ -54,7 +54,6 @@ public class InterpolasiController {
 
         // Iterasi dari suku berderajat tertinggi (x^(n-1)) ke suku konstanta (x^0)
         for (int i = n - 1; i >= 0; i--) {
-            // *** PERBAIKAN 1: Mengakses koefisien di indeks 'i' ***
             double koef = koefisienArray[i]; 
             
             // Hanya tampilkan jika koefisien tidak mendekati nol
@@ -62,7 +61,6 @@ public class InterpolasiController {
                 
                 // Tambahkan tanda (+) atau (-)
                 if (firstTermFound) {
-                    // Tambahkan tanda hanya jika ini bukan suku pertama
                     String sign = koef > 0 ? " + " : " - ";
                     sb.append(sign);
                 } else if (koef < 0) {
@@ -77,12 +75,12 @@ public class InterpolasiController {
                     // Tampilkan konstanta dengan format 3 desimal
                     koefString = String.format("%.3f", absKoef); 
                 } 
-                // *** PERBAIKAN 2: Pengecekan Koefisien 1 atau -1 ***
                 else if (Math.abs(absKoef - 1.0) < EPSILON) { 
                     // Koefisien adalah 1 atau -1, jangan tampilkan angkanya (misal: hanya tulis "x")
                     koefString = ""; 
                 } 
-                else { // Koefisien lainnya
+                else { 
+                    // Koefisien lainnya
                     // Tampilkan koefisien dengan format 3 desimal
                     koefString = String.format("%.3f", absKoef);
                 }
