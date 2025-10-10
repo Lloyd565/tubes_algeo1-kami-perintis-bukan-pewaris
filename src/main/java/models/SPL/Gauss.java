@@ -14,44 +14,43 @@ public class Gauss {
         int countSwitch = 0;
         double[] multiplierList = new double[res.rowEff];
         
-        int currentRow = 0; // Track baris pivot saat ini
+        int currRow = 0;
         
-        // Loop melalui KOLOM, bukan baris (ini yang penting!)
-        for (int col = 0; col < res.colEff - 1 && currentRow < res.rowEff; col++) {
+        // Loop col
+        for (int col = 0; col < res.colEff - 1 && currRow < res.rowEff; col++) {
             
-            // Cari baris dengan elemen terbesar di kolom ini (partial pivoting)
-            int rowMax = currentRow;
-            double maxEl = Math.abs(res.matrix[currentRow][col]);
+            // Cari baris dgn elemen terbesar
+            int rowMax = currRow;
+            double maxEl = Math.abs(res.matrix[currRow][col]);
             
-            for (int k = currentRow + 1; k < res.rowEff; k++) {
+            for (int k = currRow + 1; k < res.rowEff; k++) {
                 if (Math.abs(res.matrix[k][col]) > maxEl) {
                     maxEl = Math.abs(res.matrix[k][col]);
                     rowMax = k;
                 }
             }
-            
-            // Jika kolom ini semua nol (atau sangat kecil), skip (variabel bebas)
-            if (Math.abs(maxEl) < 1e-10) {
+            //Skip jika semua di kolom nol
+            if (Math.abs(maxEl) == 0) {
                 System.out.println("Kolom " + col + " tidak memiliki pivot (variabel bebas)");
-                continue; // Pindah ke kolom berikutnya tanpa increment currentRow
+                continue;
             }
             
-            // Swap rows jika perlu
-            if (rowMax != currentRow) {
-                res = obe.swapRows(res, currentRow, rowMax);
-                System.out.println("Menukar baris " + currentRow + " dengan baris " + rowMax);
+            // Swap rows
+            if (rowMax != currRow) {
+                res = obe.swapRows(res, currRow, rowMax);
+                System.out.println("Menukar baris " + currRow + " dengan baris " + rowMax);
                 countSwitch++;
             }
             
             // Eliminasi baris di bawah pivot
-            for (int k = currentRow + 1; k < res.rowEff; k++) {
-                double factor = res.matrix[k][col] / res.matrix[currentRow][col];
-                res = obe.subMultiplyRow(res, k, currentRow, factor);
-                System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", k+1, currentRow+1, factor);
+            for (int k = currRow + 1; k < res.rowEff; k++) {
+                double factor = res.matrix[k][col] / res.matrix[currRow][col];
+                res = obe.subMultiplyRow(res, k, currRow, factor);
+                System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", k+1, currRow+1, factor);
                 countMultiply++;
             }
             
-            currentRow++; // Pindah ke baris berikutnya untuk pivot berikutnya
+            currRow++; // Pindah ke baris berikutnya untuk pivot berikutnya
         }
         
         return new FormatOBEGauss(res, multiplierList, countSwitch, countMultiply);
@@ -77,11 +76,10 @@ public class Gauss {
         // Backward substitution dari bawah ke atas
         for (int i = res.rowEff - 1; i >= 0; i--) {
             int pivotCol = pivotCols[i];
-            if (pivotCol == -1) continue; // Skip baris kosong
+            if (pivotCol == -1) continue;
             
             solutions[pivotCol] = res.matrix[i][res.colEff - 1];
             
-            // Kurangi dengan variabel yang sudah diketahui
             for (int j = pivotCol + 1; j < res.colEff - 1; j++) {
                 solutions[pivotCol] -= res.matrix[i][j] * solutions[j];
             }

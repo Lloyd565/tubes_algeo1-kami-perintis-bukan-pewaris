@@ -47,7 +47,7 @@ public class BezierInterpolation {
             
             if (i == 0) {
                 // Baris pertama: 6*S1 - S0
-                valX = (6 * samples.matrix[1][0]) - samples.matrix [0][0];
+                valX = (6 * samples.matrix[1][0]) - samples.matrix[0][0];
                 valY = (6 * samples.matrix[1][1]) - samples.matrix[0][1];
                 System.out.printf("-> Baris 1: 6*S1 - S0. (Sx = %.3f, Sy = %.3f)\n", valX, valY);
             } else if (i == m - 1) {
@@ -68,8 +68,7 @@ public class BezierInterpolation {
         return new Matrix[]{T, Sx, Sy};
     }
 
-    public Matrix getControlPoints (Matrix samples) {
-        //Membuat sistem persamaan untuk penyelesaian titik kontrol dengan Bezier
+    public Matrix getControlPoints(Matrix samples) {
         System.out.println("Memulai Perhitungan Titik Kontrol Internal B (B1 hingga B" + (samples.getRowCount() - 1) + ")");
         
         Matrix[] BezierSPL = buildBezierSPL(samples);
@@ -77,35 +76,57 @@ public class BezierInterpolation {
         Matrix Sx = BezierSPL[1];
         Matrix Sy = BezierSPL[2];
         
-        // Matriks SPL adalah [T] * [B] = [S]
         System.out.println("Menyelesaikan SPL: [T] * [B] = [S]. Menggunakan metode Invers [B] = [T_inv] * [S]");
         
         System.out.println("-> Mencari Invers Matriks T...");
         Matrix Tinv = ad.inverseMatrix(T);
         System.out.printf("   Invers T (%dx%d) berhasil diperoleh.\n", Tinv.getRowCount(), Tinv.getColCount());
         
-        // Bx = T_inv * Sx
         System.out.println("Menghitung Titik Kontrol Absis (Bx) = T_inv * Sx...");
         Matrix Bx = op.multiplyMatrix(Tinv, Sx);
         
-        // By = T_inv * Sy
         System.out.println("Menghitung Titik Kontrol Ordinat (By) = T_inv * Sy...");
         Matrix By = op.multiplyMatrix(Tinv, Sy);
         
-        // Menggabungkan Bx dan By
         System.out.println("Menggabungkan Bx dan By menjadi matriks Titik Kontrol Internal B.");
         Matrix B = op.mergeColumn(Bx, By);
 
+        // Membuat output segmen lengkap
+        int numSamples = samples.getRowCount();
+        int numSegments = numSamples - 1;
         
-        // Matriks B saat ini hanya berisi titik kontrol internal (B1 hingga B{n-1}).
-        // Untuk hasil akhir, biasanya dibutuhkan semua titik kontrol (P0, P1, ..., Pn).
-        // Titik Kontrol P0 = S0
-        // Titik Kontrol P{n} = S{n-1}
-        // Titik Kontrol Pi,j = B_j (Hasil B)
-        return B;
+        System.out.println("\n=== Menyusun Output Segmen Bezier ===");
+        System.out.printf("Jumlah Segmen: %d\n", numSegments);
+        
+        // Setiap segmen memiliki 3 titik (P_i, B_i, P_{i+1})
+        // Jadi total baris = numSegments * 3
+        Matrix segmentOutput = new Matrix(numSegments * 3, 2);
+        
+        for (int i = 0; i < numSegments; i++) {
+            int baseRow = i * 3;
+            
+            // P_i (titik awal segmen)
+            segmentOutput.matrix[baseRow][0] = samples.matrix[i][0];
+            segmentOutput.matrix[baseRow][1] = samples.matrix[i][1];
+            
+            // B_i (titik kontrol internal)
+            segmentOutput.matrix[baseRow + 1][0] = B.matrix[i][0];
+            segmentOutput.matrix[baseRow + 1][1] = B.matrix[i][1];
+            
+            // P_{i+1} (titik akhir segmen)
+            segmentOutput.matrix[baseRow + 2][0] = samples.matrix[i + 1][0];
+            segmentOutput.matrix[baseRow + 2][1] = samples.matrix[i + 1][1];
+            
+            System.out.printf("Segmen %d: P%d(%.3f, %.3f) -> B%d(%.3f, %.3f) -> P%d(%.3f, %.3f)\n",
+                i, i, segmentOutput.matrix[baseRow][0], segmentOutput.matrix[baseRow][1],
+                i, segmentOutput.matrix[baseRow + 1][0], segmentOutput.matrix[baseRow + 1][1],
+                i + 1, segmentOutput.matrix[baseRow + 2][0], segmentOutput.matrix[baseRow + 2][1]);
+        }
+        
+        return segmentOutput;
     }
 
-    public Matrix inputSamples () {
+    public Matrix inputSamples() {
         System.out.print("Masukkan jumlah titik sampel : ");
         int n = input.nextInt();
         System.out.println("Masukkan nilai basis dan ordinat tiap sampel (x y) : ");
@@ -114,5 +135,4 @@ public class BezierInterpolation {
 
         return samples;
     }
-
 }

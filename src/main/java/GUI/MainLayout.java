@@ -17,6 +17,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import view.PrettyPrint;
 
 import java.io.File;
 import java.io.PrintStream;
@@ -372,15 +373,20 @@ public class MainLayout {
     }
     public GridPane createResultMatrixGrid(double[][] result) { 
         GridPane resultGrid = new GridPane();
-        // Hanya contoh implementasi sederhana untuk menghindari duplikasi besar
+        
         if (result != null && result.length > 0) {
-            resultGrid.add(new Label(Arrays.deepToString(result).replace("],", "]\n")), 0, 0);
+            // Gunakan PrettyPrint untuk format matriks
+            String prettyMatrix = PrettyPrint.printMatrix(result, 3);
+            
+            Label matrixLabel = new Label(prettyMatrix);
+            matrixLabel.setStyle("-fx-font-family: 'Courier New', monospace; -fx-font-size: 13px;");
+            resultGrid.add(matrixLabel, 0, 0);
         } else {
             resultGrid.add(new Label("Hasil Matriks Kosong"), 0, 0);
         }
         return resultGrid;
     }
-    public GridPane createSolutionGrid(String title, List<String> solutions) { /* ... implementasi ... */
+    public GridPane createSolutionGrid(String title, List<String> solutions) {
         GridPane resultGrid = new GridPane();
         resultGrid.add(new Label(title), 0, 0);
         for (int i = 0; i < solutions.size(); i++) {
