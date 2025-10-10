@@ -2,6 +2,7 @@ package GUI;
 
 import javafx.application.Platform;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.Priority; // Tambahkan import ini
 import javafx.stage.FileChooser;
 
 import java.util.Arrays;
@@ -100,7 +101,6 @@ public class CalculationPresenter {
     }
     
     //Pindah ke Background Thread
-    
     public void handleImportFile(String filePath) {
         try {
             String content = Files.readString(Paths.get(filePath));
@@ -152,7 +152,6 @@ public class CalculationPresenter {
             if (!isRegressionFile) {
                 matrixContent = new StringBuilder(content);
             }
-            
             final boolean finalIsRegressionFile = isRegressionFile;
             final String finalDegreeValue = degreeValue;
             final String finalMatrixContent = matrixContent.toString();
@@ -306,7 +305,7 @@ public class CalculationPresenter {
     }
 
     // aplikasi handle eror perfitur
-    private void handleDeterminant(Matrix inputMatrix, String selectedMethod, int rowEff, int colEff) {
+    private void handleDeterminant(Matrix inputMatrix, String selectedMethod, int rowEff, int colEff) { // FIX: Menghilangkan typo 'int' berlebih
         if (rowEff != colEff) {
             Platform.runLater(() -> view.showErrorDialog("Error Dimensi", "Determinan hanya untuk matriks persegi.")); return;
         }
@@ -343,8 +342,14 @@ public class CalculationPresenter {
         lastResult = "Matriks Invers:\n" + formatMatrix(inversResult.matrix);
 
         Platform.runLater(() -> {
-            GridPane invResult = view.createResultMatrixGrid(inversResult.matrix);
-            view.setupResultScene(invResult, currentFeature + " (" + selectedMethod + ")");
+            javafx.scene.control.TextArea invResultArea = view.createResultMatrixTextArea(inversResult.matrix);
+            
+            // Masukkan TextArea ke GridPane agar sesuai dengan setupResultScene
+            GridPane resultGridWrapper = new GridPane();
+            resultGridWrapper.add(invResultArea, 0, 0);
+            GridPane.setHgrow(invResultArea, Priority.ALWAYS); // Tambahkan Hgrow
+            
+            view.setupResultScene(resultGridWrapper, currentFeature + " (" + selectedMethod + ")");
         });
     }
 
@@ -392,8 +397,13 @@ public class CalculationPresenter {
 
         Platform.runLater(() -> {
             if (selectedMethod.equals("Bezier")) {
-                GridPane bResult = view.createResultMatrixGrid(interpolasiResult.matrix);
-                view.setupResultScene(bResult, currentFeature + " (Bezier - Titik Kontrol)");
+                javafx.scene.control.TextArea bResultArea = view.createResultMatrixTextArea(interpolasiResult.matrix);
+                GridPane resultGridWrapper = new GridPane();
+                resultGridWrapper.add(new javafx.scene.control.Label("Titik Kontrol Bezier:"), 0, 0);
+                resultGridWrapper.add(bResultArea, 0, 1);
+                GridPane.setHgrow(bResultArea, Priority.ALWAYS); // FIX: Tambahkan Hgrow
+                
+                view.setupResultScene(resultGridWrapper, currentFeature + " (Bezier - Titik Kontrol)");
             } else {
                 double[] listKoef = interpolasiController.getKoefList(inputMatrix);
                 String equation =interpolasiController.createPolynomialEquationString(listKoef); 
@@ -502,28 +512,32 @@ public class CalculationPresenter {
         lastResult = resultBuilder.toString();
 
         Platform.runLater(() -> {
-            GridPane splResultGrid = createSPLResultGrid(splResult, selectedMethod);
-            view.setupResultScene(splResultGrid, currentFeature + " (" + splResult.methodUsed + ")");
+            // PERUBAHAN: Sekarang createSPLResultGrid mengembalikan VBox, yang dibungkus GridPane agar sesuai setupResultScene
+            GridPane splResultGridWrapper = new GridPane();
+            splResultGridWrapper.add(createSPLResultGrid(splResult, selectedMethod), 0, 0);
+            view.setupResultScene(splResultGridWrapper, currentFeature + " (" + splResult.methodUsed + ")");
         });
     }
 
-    //Fungsi yang membuat grid baru khusus SPL
-    private GridPane createSPLResultGrid(SPLSolution splResult, String selectedMethod) {
-        GridPane splResultGrid = new GridPane();
+    //Fungsi yang membuat VBox baru khusus SPL
+    private javafx.scene.layout.VBox createSPLResultGrid(SPLSolution splResult, String selectedMethod) {
+        javafx.scene.layout.VBox splResultBox = new javafx.scene.layout.VBox(10);
         
         if (splResult.type == 1) {
             List<String> solutions = new ArrayList<>();
             for (int i = 0; i < splResult.singleSolution.length; i++) {
                 solutions.add(String.format("x%d = %.3f", i + 1, splResult.singleSolution[i]));
             }
-            splResultGrid = view.createSolutionGrid(splResult.solutionType + " (x1, x2, ...):", solutions);
+            splResultBox.getChildren().add(view.createSolutionVBox(splResult.solutionType + " (x1, x2, ...):", solutions));
         } else if (splResult.type == 2 && (selectedMethod.equals("Gauss") || selectedMethod.equals("Gauss-Jordan-SPL"))) {
-            splResultGrid = view.createSolutionGrid(splResult.solutionType + " (Solusi Parametrik):", splResult.parametricSolutions);
+            splResultBox.getChildren().add(view.createSolutionVBox(splResult.solutionType + " (Solusi Parametrik):", splResult.parametricSolutions));
         } else {
-            splResultGrid.add(new javafx.scene.control.Label("Status:"), 0, 0);
-            splResultGrid.add(new javafx.scene.control.Label(splResult.solutionType), 1, 0);
+            GridPane statusGrid = new GridPane(); // Gunakan GridPane untuk menampilkan status singkat
+            statusGrid.add(new javafx.scene.control.Label("Status:"), 0, 0);
+            statusGrid.add(new javafx.scene.control.Label(splResult.solutionType), 1, 0);
+            splResultBox.getChildren().add(statusGrid);
         }
-        return splResultGrid;
+        return splResultBox;
     }
 
     // utilsss
@@ -536,7 +550,8 @@ public class CalculationPresenter {
         };
     }
 
-    private String formatMatrix(double[][] matrix) {
+    // Fungsi ini diperlukan untuk createResultMatrixTextArea
+    public String formatMatrix(double[][] matrix) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < matrix.length; i++) {
             for (int j = 0; j < matrix[i].length; j++) {

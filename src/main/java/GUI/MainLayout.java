@@ -38,6 +38,9 @@ public class MainLayout {
     private TextField degreeInput = new TextField("1"); 
     private TextArea predictXRegresiInput = new TextArea();
     
+    // Tambahan: Kontainer VBox untuk menampung hasil
+    private VBox resultContainer = new VBox();
+    
     // Tombol & Label UI
     private final Button calculateButton = new Button("Hitung Operasi");
     private final Button backButton = new Button("Kembali ke Awal");
@@ -81,7 +84,7 @@ public class MainLayout {
         setupMethodButtons();
     }
 
-    //CONSOLE REDIRECTOR
+    // Sistem ridireksi konsol ke TextArea
     private class ConsoleRedirector extends PrintStream {
         private TextArea output;
         public ConsoleRedirector(TextArea output) {
@@ -250,13 +253,13 @@ public class MainLayout {
         
         if (stage.getScene() == null) {
             Scene scene = new Scene(rootStack, 900, 750); 
-            stage.setTitle("Kalkulator Matriks (MVC Mode)");
+            stage.setTitle("Kalkulator Matriks - Kami Perintis Bukan Pewaris");
             stage.setScene(scene);
         }
         stage.show();
     }
     
-    //METODE UPDATE VIEW PUBLIK
+    // Fungsi untuk memperbarui tampilan berdasarkan fitur dan metode yang dipilih
     
     public void updateView(String currentFeature, String detMethod, String invMethod, String interMethod, String splMethod) {
         
@@ -327,15 +330,15 @@ public class MainLayout {
         }
     }
     
-    //PRIVATE UTILITY UNTUK UPDATE VIEW
+    // Fungsi untuk mendapatkan metode yang dipilih berdasarkan fitur saat ini
     private String getSelectedMethod(String currentFeature, String detMethod, String invMethod, String interMethod, String splMethod) {
         if (currentFeature.equals("Determinan")) return detMethod;
         if (currentFeature.equals("Invers")) return invMethod;
         if (currentFeature.equals("SPL")) return splMethod;
         return interMethod;
     }
-    
-    // Result
+
+    // Result Scene Setup
     public void setupResultScene(GridPane resultContentGrid, String title) {
         // Hapus elemen hasil sebelumnya dan log area yang sudah tidak digunakan di sini
         initialGrid.getChildren().removeIf(node -> {
@@ -349,9 +352,27 @@ public class MainLayout {
         initialGrid.add(titleLabel, 1, row++);
         GridPane.setHalignment(titleLabel, HPos.CENTER);
         
-        GridPane.setMargin(resultContentGrid, new Insets(10, 0, 10, 0));
-        initialGrid.add(resultContentGrid, 1, row++); 
-        GridPane.setHalignment(resultContentGrid, HPos.CENTER);
+        
+        //hasil matriks akan di masukkan ke dalam resultContentGrid
+        resultContentGrid.setMaxWidth(Double.MAX_VALUE);
+        GridPane.setHgrow(resultContentGrid, Priority.ALWAYS);
+        
+        // Bersihin dan masukin hasil ke dalam resultContainer
+        resultContainer.getChildren().clear();
+        resultContainer.getChildren().add(resultContentGrid);
+        resultContainer.setPrefHeight(250); 
+        resultContainer.setMaxWidth(Double.MAX_VALUE); // PENTING: Maksimumkan lebar VBox
+        resultContainer.setStyle("-fx-border-color: lightgray; -fx-padding: 10;");
+        
+        // 3. Masukkan resultContainer ke dalam ScrollPane
+        javafx.scene.control.ScrollPane scrollPane = new javafx.scene.control.ScrollPane(resultContainer);
+        scrollPane.setFitToWidth(true); // Pastikan scrollpane menyesuaikan lebar
+        scrollPane.setPrefHeight(270); 
+        scrollPane.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        
+        GridPane.setMargin(scrollPane, new Insets(10, 0, 10, 0));
+        initialGrid.add(scrollPane, 1, row++); 
+        GridPane.setHalignment(scrollPane, HPos.CENTER);
         
         // Tampilkan tombol log dan pastikan dia dimanage/visible di result scene
         showLogButton.setVisible(true); showLogButton.setManaged(true);
@@ -364,36 +385,54 @@ public class MainLayout {
         GridPane.setHalignment(buttonBox, HPos.CENTER);
     }
     
-    public GridPane createSingleResultGrid(String title, double value) { /* ... implementasi ... */ 
+    // Fungsi untuk membuat GridPane hasil tunggal (untuk Determinan & Regresi)
+    public GridPane createSingleResultGrid(String title, double value) { 
         GridPane resultGrid = new GridPane();
         resultGrid.setVgap(10); resultGrid.setHgap(10); resultGrid.setAlignment(Pos.CENTER);
         resultGrid.add(new Label(title + ":"), 0, 0);
         resultGrid.add(new Label(String.format("%.3f", value)), 1, 0); 
         return resultGrid;
     }
-    public GridPane createResultMatrixGrid(double[][] result) { 
-        GridPane resultGrid = new GridPane();
-        
+
+    // Untuk hasil matriks (Det, Invers, SPL, dll)
+    public TextArea createResultMatrixArea(double[][] result) {
+        TextArea resultArea = new TextArea();
+        resultArea.setEditable(false);
+        resultArea.setWrapText(false);
+        resultArea.setPrefHeight(200);
+        resultArea.setMaxWidth(Double.MAX_VALUE);
+        resultArea.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 13px;");
+
         if (result != null && result.length > 0) {
-            // Gunakan PrettyPrint untuk format matriks
             String prettyMatrix = PrettyPrint.printMatrix(result, 3);
-            
-            Label matrixLabel = new Label(prettyMatrix);
-            matrixLabel.setStyle("-fx-font-family: 'Courier New', monospace; -fx-font-size: 13px;");
-            resultGrid.add(matrixLabel, 0, 0);
+            resultArea.setText(prettyMatrix);
         } else {
-            resultGrid.add(new Label("Hasil Matriks Kosong"), 0, 0);
+            resultArea.setText("Hasil Matriks Kosong");
         }
-        return resultGrid;
+
+        return resultArea;
     }
-    public GridPane createSolutionGrid(String title, List<String> solutions) {
-        GridPane resultGrid = new GridPane();
-        resultGrid.add(new Label(title), 0, 0);
-        for (int i = 0; i < solutions.size(); i++) {
-            resultGrid.add(new Label(solutions.get(i)), 0, i + 1);
+
+    // Untuk solusi berbentuk list string (misal Interpolasi, Regresi, SPL parametrik)
+    public VBox createSolutionBox(String title, List<String> solutions) {
+        VBox solutionBox = new VBox(5);
+        solutionBox.setMaxWidth(Double.MAX_VALUE);
+
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+        solutionBox.getChildren().add(titleLabel);
+
+        for (String sol : solutions) {
+            TextArea solArea = new TextArea(sol);
+            solArea.setEditable(false);
+            solArea.setWrapText(true);
+            solArea.setMaxWidth(Double.MAX_VALUE);
+            solutionBox.getChildren().add(solArea);
         }
-        return resultGrid;
+
+        return solutionBox;
     }
+
 
     // Getter & Setter
     public String getMatrixInputText() { return matrixInputArea.getText(); }
@@ -413,7 +452,7 @@ public class MainLayout {
         clearLog();
     }
     
-    public void showErrorDialog(String title, String message) { /* ... implementasi ... */ 
+    public void showErrorDialog(String title, String message) { 
         // Logika Error Dialog
         Stage errorStage = new Stage();
         VBox errorLayout = new VBox(15, new Label(message), new Button("OK"));
