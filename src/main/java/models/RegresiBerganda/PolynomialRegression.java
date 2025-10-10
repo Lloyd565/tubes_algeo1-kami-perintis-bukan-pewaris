@@ -16,7 +16,6 @@ public class PolynomialRegression {
             double term = coeffs[i];
             int[] exp = basis.get(i);
             
-            // Catat istilah awal (koefisien)
             System.out.printf("-> Term %d (Koefisien a%d = %.3f): ", i, i, coeffs[i]);
 
             // Hitung basis (X^p)
