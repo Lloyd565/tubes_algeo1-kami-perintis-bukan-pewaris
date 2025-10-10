@@ -3,6 +3,7 @@ import datatypes.Matrix;
 
 public class CofactorExpansion {
     public Matrix getMinor (Matrix m, int row, int col){
+        System.out.println("-> Membuat Minor Matriks dengan menghilangkan Baris ke-" + (row + 1) + " dan Kolom ke-" + (col + 1));
         Matrix minor = new Matrix (m.rowEff - 1, m.colEff - 1) ;
         int r = 0 ; 
         for (int i = 0 ; i < m.rowEff ; i++){
@@ -15,18 +16,28 @@ public class CofactorExpansion {
             }
             r++ ;
         }
+        // Implementasi loop penambahan nilai ke minor tetap dilakukan di background
         return minor ;
     }
 
     public Double cofactorOne (Matrix m, int row, int col){
         if (m.rowEff == 1 && m.colEff == 1){
-            return 1.00 ;
+            System.out.printf("-> Basis Rekursi tercapai. Matriks 1x1, Det Minor adalah %.3f.\n", m.matrix[0][0]);
+            return m.matrix[0][0] ;
         }
         else {
             Determinan det = new Determinan() ;
+            System.out.println("-> Memulai perhitungan Kofaktor untuk elemen Baris " + (row + 1) + ", Kolom " + (col + 1) + ".");
             Matrix minor = getMinor(m, row, col) ;
-            Double detMinor = det.determinanOBE(minor) ;
-            return Math.pow(-1, row + col) * detMinor ;
+            
+            System.out.println("-> Menghitung Determinan Minor (" + minor.rowEff + "x" + minor.colEff + ") menggunakan metode OBE...");
+            Double detMinor = det.determinanOBE(minor) ; 
+            
+            Double sign = Math.pow(-1, row + col);
+            System.out.printf("-> Tanda Kofaktor (Sign) adalah %.0f.\n", sign);
+            System.out.printf("-> Hasil Kofaktor: %.3f * %.3f = %.3f\n", sign, detMinor, sign * detMinor);
+            
+            return sign * detMinor ;
         }
     }
     
@@ -35,9 +46,12 @@ public class CofactorExpansion {
         Matrix cofactor = new Matrix (m.rowEff, m.colEff) ;
         for (int i = 0 ; i < m.rowEff ; i++){
             for (int j = 0 ; j < m.colEff ; j++){
+                System.out.printf("Proses elemen [%d][%d]...\n", i + 1, j + 1);
                 cofactor.matrix[i][j] = cofactorOne(m, i, j) ;
+                System.out.printf("Kofaktor C[%d][%d] = %.3f\n", i + 1, j + 1, cofactor.matrix[i][j]);
             }
         }
+
         return cofactor ;
     }
 }

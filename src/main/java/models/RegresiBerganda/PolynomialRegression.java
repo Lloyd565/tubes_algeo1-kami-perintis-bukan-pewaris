@@ -2,7 +2,7 @@ package models.RegresiBerganda;
 
 import datatypes.Matrix;
 import datatypes.Operators;
-import models.InverseMatrix.AdjointMatrix;
+import models.InverseMatrix.AugmentedMethod;
 import java.util.*;
 
 public class PolynomialRegression {
@@ -39,11 +39,11 @@ public class PolynomialRegression {
      */
     public Matrix PolynomRegCoff(Matrix X, Matrix b){
         Operators op = new Operators();
-        AdjointMatrix adj = new AdjointMatrix(); 
+        AugmentedMethod aug = new AugmentedMethod(); 
 
         Matrix Xt = op.transposeMatrix(X) ;
         Matrix XtX = op.multiplyMatrix(Xt, X) ;
-        Matrix XtX_inv = adj.inverseMatrix(XtX) ;
+        Matrix XtX_inv = aug.InverseMatrix(XtX) ;
         Matrix XtX_inv_Xt = op.multiplyMatrix(XtX_inv, Xt) ;
         Matrix a = op.multiplyMatrix(XtX_inv_Xt, b) ;
 

@@ -232,7 +232,7 @@ public class IOHelper {
     boolean validName = false;
     
     while (!validName) {
-        TextInputDialog dialog = new TextInputDialog("hasil_perhitungan");
+        TextInputDialog dialog = new TextInputDialog("output");
         dialog.setTitle("Simpan Hasil");
         dialog.setHeaderText("Export Hasil Perhitungan");
         dialog.setContentText("Masukkan nama file:");
@@ -254,7 +254,7 @@ public class IOHelper {
         if (checkFileName(fileName)) {
             validName = true;
         } else {
-            // Tampilkan alert bahwa file sudah ada
+            // Tampilkan alert file sudah ada
             javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.WARNING);
             alert.setTitle("File Sudah Ada");
             alert.setHeaderText("Nama file sudah digunakan");
