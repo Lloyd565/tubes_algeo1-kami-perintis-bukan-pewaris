@@ -5,6 +5,7 @@ import helpers.OBE;
 import helpers.FormatOBEGauss;
 
 public class Gauss {
+    
     public FormatOBEGauss forwardElimination(Matrix matrix) {
         Operators op = new Operators();
         OBE obe = new OBE();

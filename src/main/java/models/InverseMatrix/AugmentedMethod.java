@@ -8,6 +8,7 @@ public class AugmentedMethod {
     GaussJordan gj = new GaussJordan();
 
     public Matrix makeLeftIdentity (Matrix red) {
+        System.out.println("Normalisasi Matriks (Membuat Diagonal Kiri menjadi 1).");
         int n = red.rowEff;
         int m = red.colEff;
         Matrix normalized = new Matrix(n, m);
@@ -20,33 +21,47 @@ public class AugmentedMethod {
                 return null;
             }
 
+            // Normalisasi Baris
+            System.out.printf("-> Normalisasi Baris %d: Dibagi dengan pivot (%.3f).\n", i + 1, pivot);
             for (int j = 0; j < m; j++) {
                 normalized.matrix[i][j] = red.matrix[i][j] / pivot;
             }
         }
+    System.out.println("Normalisasi Selesai");
     return normalized;
 }
 
     public Matrix InverseMatrix(Matrix M) {
+        System.out.println("Memulai Perhitungan Invers Matriks A menggunakan Metode Matriks Augmentasi [A | I].");
+
         int m = M.rowEff;
         Matrix augmented = new Matrix(m, 2*m);
+        
+        // Asumsi op.makeIdentityMatrix tidak mencetak log yang terlalu banyak
         Matrix identity = op.makeIdentityMatrix(m);
 
-        // Bentuk [A | I]
+        // 1. Bentuk [A | I]
+        System.out.println("Membangun Matriks Augmentasi [A | I].");
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < m; j++) {
                 augmented.matrix[i][j] = M.matrix[i][j];
                 augmented.matrix[i][j + m] = identity.matrix[i][j];
             }
         }
+        System.out.printf("Matriks Augmentasi awal: %d x %d.\n", m, 2*m);
 
+        //Terapkan Eliminasi Gauss-Jordan
+        System.out.println("Mereduksi [A | I] menjadi [I | A_inv] menggunakan Eliminasi Gauss-Jordan.");
         Matrix reduced = gj.gaussJordanMethod(augmented);
 
+        //Normalisasi (Membuat I yang sempurna)
         Matrix normalized = makeLeftIdentity(reduced);
         if (normalized == null) {
             return null;
         }
 
+        //Ekstrak Matriks Invers
+        System.out.println("Mengekstrak bagian kanan (Invers A) dari Matriks [I | A_inv].");
         Matrix inverse = new Matrix(m, m);
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < m; j++) {
@@ -54,6 +69,7 @@ public class AugmentedMethod {
             }
         }
 
+        //Pembulatan dan Hasil Akhir
         op.errorRounding(inverse);
         return inverse;
     }

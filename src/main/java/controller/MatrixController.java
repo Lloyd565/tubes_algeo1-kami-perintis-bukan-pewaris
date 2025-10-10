@@ -1,6 +1,5 @@
 package controller;
 import datatypes.Matrix;
-import javafx.scene.control.TextField;
 import models.Determinan.Determinan;
 
 public class MatrixController {
@@ -11,11 +10,6 @@ public class MatrixController {
 
     public MatrixController(MatrixModel model) {
         this.model = model;
-    }
-
-    // Membaca input dari GUI dan mengonversinya menjadi matriks
-    public void updateMatrixFromTextFields(TextField[][] matrixFields) {
-        model.setMatrixFromTextFields(matrixFields); // Mengupdate matriks di model berdasarkan input dari TextField
     }
 
     // Mendapatkan matriks dari model

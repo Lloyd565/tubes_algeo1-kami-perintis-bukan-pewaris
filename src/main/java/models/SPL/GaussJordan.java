@@ -32,7 +32,7 @@ public class GaussJordan {
                 }
             }
 
-            // Eliminasi ke atas
+            //Eliminasi ke atas
             for (int k = i - 1; k >= 0; k--) {
                 double factor = res.matrix[k][pivotCol];
                 if (Math.abs(factor) > 1e-10) {
@@ -42,14 +42,15 @@ public class GaussJordan {
                 }
             }
         }
-        return res;
+        return res; // Matriks dalam RREF
     }
 
     public Matrix gaussJordanMethod(Matrix matrix) {
         Gauss g = new Gauss();
-        FormatOBEGauss hasilFormat = g.forwardElimination(matrix);
-        Matrix res = hasilFormat.getHasilMatrix();
-        res = backwardElimination(res);
-        return res;
+        // 1. Eliminasi Maju (ke bentuk REF)
+        Matrix res = g.forwardElimination(matrix).getHasilMatrix();
+        
+        // 2. Eliminasi Mundur (ke bentuk RREF)
+        return backwardElimination(res);
     }
 }

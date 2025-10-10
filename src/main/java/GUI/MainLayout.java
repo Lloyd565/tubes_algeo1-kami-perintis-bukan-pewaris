@@ -29,7 +29,10 @@ public class MainLayout {
     private StackPane rootStack = new StackPane();
     private GridPane initialGrid = new GridPane();
     public TextArea matrixInputArea = new TextArea();
+    
+    // Log Area akan menjadi bagian dari jendela terpisah
     private TextArea logArea = new TextArea();
+    
     private TextField predictXInput = new TextField();
     private TextField degreeInput = new TextField("1"); 
     private TextArea predictXRegresiInput = new TextArea();
@@ -37,6 +40,7 @@ public class MainLayout {
     // Tombol & Label UI
     private final Button calculateButton = new Button("Hitung Operasi");
     private final Button backButton = new Button("Kembali ke Awal");
+    private final Button showLogButton = new Button("Lihat Langkah-langkah"); 
     private final Label predictXLabel = new Label("Nilai X Prediksi:");
     private final Label degreeLabel = new Label("Derajat Polinomial:");
     private final Label predictXRegresiLabel = new Label("Nilai X Prediksi (pisahkan dengan spasi):");
@@ -60,7 +64,6 @@ public class MainLayout {
     private final Button btnAdjoint = new Button("Adjoint");
     private final Button btnGaussJordan = new Button("Gauss-Jordan");
     private final Button btnPolinomial = new Button("Polinomial");
-    private final Button btnLagrange = new Button("Lagrange");
     private final Button btnBezier = new Button("Bezier");
     private final Button btnSPLGauss = new Button("Gauss");
     private final Button btnSPLGaussJordan = new Button("Gauss-Jordan-SPL");
@@ -69,13 +72,15 @@ public class MainLayout {
 
     private CalculationPresenter presenter;
     private Stage primaryStage;
+    
+    private Stage logStage; // Referensi ke jendela log
 
     public MainLayout() {
         logArea.setEditable(false);
         setupMethodButtons();
     }
 
-    // --- CONSOLE REDIRECTOR ---
+    //CONSOLE REDIRECTOR
     private class ConsoleRedirector extends PrintStream {
         private TextArea output;
         public ConsoleRedirector(TextArea output) {
@@ -92,17 +97,25 @@ public class MainLayout {
     }
     
     public void applyConsoleRedirection() {
-         System.setOut(new ConsoleRedirector(logArea));
-         System.out.println("Sistem Kalkulator Matriks dimulai...");
+          System.setOut(new ConsoleRedirector(logArea));
+          System.out.println("Sistem Kalkulator Matriks dimulai...");
     }
     
-    // --- BINDING & SETUP ---
+    // SETUP
 
     public void setPresenter(CalculationPresenter presenter) {
         this.presenter = presenter;
 
         calculateButton.setOnAction(e -> presenter.handleCalculate());
-        backButton.setOnAction(e -> setupInitialScene(this.primaryStage)); 
+        
+        // Panggil reset di Presenter saat Kembali ke Awal
+        backButton.setOnAction(e -> { 
+            presenter.handleReset();
+            setupInitialScene(this.primaryStage); 
+        }); 
+
+        //Bind tombol log ke handler di presenter
+        showLogButton.setOnAction(e -> presenter.handleShowLog());
 
         importButton.setOnAction(e -> {
             FileChooser fileChooser = new FileChooser();
@@ -128,7 +141,6 @@ public class MainLayout {
         btnAdjoint.setOnAction(e -> { presenter.setInvMethod("Adjoint"); presenter.updateView(); });
         btnGaussJordan.setOnAction(e -> { presenter.setInvMethod("Gauss-Jordan"); presenter.updateView(); });
         btnPolinomial.setOnAction(e -> { presenter.setInterMethod("Polinomial"); presenter.updateView(); });
-        btnLagrange.setOnAction(e -> { presenter.setInterMethod("Lagrange"); presenter.updateView(); });
         btnBezier.setOnAction(e -> { presenter.setInterMethod("Bezier"); presenter.updateView(); });
         btnSPLGauss.setOnAction(e -> { presenter.setSPLMethod("Gauss"); presenter.updateView(); });
         btnSPLGaussJordan.setOnAction(e -> { presenter.setSPLMethod("Gauss-Jordan-SPL"); presenter.updateView(); });
@@ -136,19 +148,42 @@ public class MainLayout {
         btnSPLInvers.setOnAction(e -> { presenter.setSPLMethod("Invers"); presenter.updateView(); });
     }
     
+    //Menampilkan Log di Jendela Baru
+    public void showLogWindow() {
+        if (logStage == null) {
+            logStage = new Stage();
+            logStage.setTitle("Langkah-Langkah Perhitungan");
+            
+            VBox logLayout = new VBox(10);
+            logLayout.setPadding(new Insets(10));
+            
+            // Masukkan logArea (yang sudah menampung output System.out) ke layout baru
+            logArea.setPrefSize(600, 400);
+            logLayout.getChildren().addAll(
+                new Label("Detail Langkah-Langkah Perhitungan:"),
+                logArea
+            );
+            
+            logStage.setScene(new Scene(logLayout));
+            logStage.show();
+        } else if (!logStage.isShowing()) {
+            logStage.show();
+        } else {
+            logStage.requestFocus();
+        }
+    }
+    
     private void setupMethodButtons() {
         methodButtonBox.getChildren().addAll(
             btnKofaktor, btnOBE, btnAdjoint, btnGaussJordan, 
-            btnPolinomial, btnLagrange, btnBezier,
+            btnPolinomial, btnBezier,
             btnSPLGauss, btnSPLGaussJordan, btnSPLCramer, btnSPLInvers
         );
     }
 
     public void setupInitialScene(Stage stage) { 
         this.primaryStage = stage;
-        // ... (Logika Setup Layout - Dihilangkan untuk keringkasan, diasumsikan sudah benar)
         
-        // Logika layout 
         initialGrid.setVgap(15); initialGrid.setHgap(20);
         initialGrid.setAlignment(Pos.TOP_LEFT); initialGrid.setPadding(new Insets(20));
         initialGrid.getChildren().clear(); 
@@ -203,11 +238,9 @@ public class MainLayout {
         GridPane.setMargin(calculateButton, new Insets(20, 0, 0, 0));
         initialGrid.add(calculateButton, 1, contentRow++); GridPane.setHalignment(calculateButton, HPos.CENTER); 
         
-        Label logLabel = new Label("Log Langkah-Langkah Perhitungan:"); logLabel.setStyle("-fx-font-weight: bold;");
-        initialGrid.add(logLabel, 1, contentRow++); 
-        
-        logArea.setPrefHeight(150); initialGrid.add(logArea, 1, contentRow++); GridPane.setVgrow(logArea, Priority.ALWAYS);
-        
+        // Sembunyikan tombol log saat setup awal 
+        showLogButton.setVisible(false); showLogButton.setManaged(false);
+
         if (presenter != null) {
             presenter.updateView();
         }
@@ -222,20 +255,20 @@ public class MainLayout {
         stage.show();
     }
     
-    // --- METODE UPDATE VIEW PUBLIK ---
+    //METODE UPDATE VIEW PUBLIK
     
     public void updateView(String currentFeature, String detMethod, String invMethod, String interMethod, String splMethod) {
-        // Implementasi logika updateView
+        
         String selectedSubMethod = this.getSelectedMethod(currentFeature, detMethod, invMethod, interMethod, splMethod);
 
-        // 1. Mengatur Style Tombol Fitur (Sidebar)
+        // Mengatur Style Tombol Fitur (Sidebar ini yak)
         detButton.setStyle(currentFeature.equals("Determinan") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
         invButton.setStyle(currentFeature.equals("Invers") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
         interButton.setStyle(currentFeature.equals("Interpolasi") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
         regresiButton.setStyle(currentFeature.equals("Regresi") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
         splButton.setStyle(currentFeature.equals("SPL") ? "-fx-font-weight: bold; -fx-background-color: #ddd;" : "");
 
-        // 2. Mengatur Style dan Visibilitas Tombol Metode (Horizontal)
+        //Mengatur Style dan Visibilitas Tombol Metode (Horizontal ini yak)
         boolean isRegresi = currentFeature.equals("Regresi");
         boolean isInterpolasi = currentFeature.equals("Interpolasi");
         boolean isSPL = currentFeature.equals("SPL");
@@ -253,7 +286,7 @@ public class MainLayout {
                     visible = name.equals("Adjoint") || name.equals("Gauss-Jordan");
                     if (visible && name.equals(invMethod)) selected = true;
                 } else if (isInterpolasi) {
-                    visible = name.equals("Polinomial") || name.equals("Lagrange") || name.equals("Bezier");
+                    visible = name.equals("Polinomial") || name.equals("Bezier"); 
                     if (visible && name.equals(interMethod)) selected = true;
                 } else if (isSPL) {
                     visible = name.equals("Gauss") || name.equals("Gauss-Jordan-SPL") || name.equals("Cramer") || name.equals("Invers");
@@ -266,7 +299,7 @@ public class MainLayout {
             }
         }
         
-        // 3. Kontrol Visibilitas Input
+        //Kontrol Visibilitas Input
         degreeInput.setVisible(isRegresi); degreeInput.setManaged(isRegresi);
         degreeLabel.setVisible(isRegresi); degreeLabel.setManaged(isRegresi);
 
@@ -293,7 +326,7 @@ public class MainLayout {
         }
     }
     
-    // --- PRIVATE UTILITY UNTUK UPDATE VIEW ---
+    //PRIVATE UTILITY UNTUK UPDATE VIEW
     private String getSelectedMethod(String currentFeature, String detMethod, String invMethod, String interMethod, String splMethod) {
         if (currentFeature.equals("Determinan")) return detMethod;
         if (currentFeature.equals("Invers")) return invMethod;
@@ -301,8 +334,9 @@ public class MainLayout {
         return interMethod;
     }
     
-    // --- METODE RESULT (Disederhanakan untuk keringkasan) ---
+    // Result
     public void setupResultScene(GridPane resultContentGrid, String title) {
+        // Hapus elemen hasil sebelumnya dan log area yang sudah tidak digunakan di sini
         initialGrid.getChildren().removeIf(node -> {
             Integer rowIndex = GridPane.getRowIndex(node);
             return rowIndex != null && rowIndex >= 10; 
@@ -318,11 +352,11 @@ public class MainLayout {
         initialGrid.add(resultContentGrid, 1, row++); 
         GridPane.setHalignment(resultContentGrid, HPos.CENTER);
         
-        GridPane.setMargin(backButton, new Insets(10, 0, 0, 0));
-        initialGrid.add(backButton, 1, row);
-        GridPane.setHalignment(backButton, HPos.CENTER);
-
-        HBox buttonBox = new HBox(10, exportResultButton, backButton);
+        // Tampilkan tombol log dan pastikan dia dimanage/visible di result scene
+        showLogButton.setVisible(true); showLogButton.setManaged(true);
+        
+        // HBox untuk Export Hasil, Lihat Langkah-langkah, dan Kembali ke Awal
+        HBox buttonBox = new HBox(10, exportResultButton, showLogButton, backButton);
         buttonBox.setAlignment(Pos.CENTER);
         GridPane.setMargin(buttonBox, new Insets(10, 0, 0, 0));
         initialGrid.add(buttonBox, 1, row);
@@ -355,7 +389,7 @@ public class MainLayout {
         return resultGrid;
     }
 
-    // Getter
+    // Getter & Setter
     public String getMatrixInputText() { return matrixInputArea.getText(); }
     public String getPredictXInputText() { return predictXInput.getText(); }
     public String getDegreeInputText() { return degreeInput.getText(); }
@@ -363,6 +397,15 @@ public class MainLayout {
     public void clearLog() { logArea.clear(); }
     public void setDegreeInput(String value) {degreeInput.setText(value); }
     public void setPredictXRegresiInput(String value) {predictXRegresiInput.setText(value); }
+    
+    // Fungsi untuk mereset semua input
+    public void clearInput() {
+        matrixInputArea.clear();
+        predictXInput.clear();
+        degreeInput.setText("1");
+        predictXRegresiInput.clear();
+        clearLog();
+    }
     
     public void showErrorDialog(String title, String message) { /* ... implementasi ... */ 
         // Logika Error Dialog

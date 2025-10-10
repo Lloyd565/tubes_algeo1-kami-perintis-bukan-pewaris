@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.stream.DoubleStream;
 import java.util.stream.Collectors;
 
-// Import Controller dan Model (Asumsi file-file ini ada)
+// Import Controller dan Model 
 import controller.MatrixController;
 import controller.InversController;
 import controller.InterpolasiController;
@@ -60,7 +60,7 @@ public class CalculationPresenter {
         this.view = view;
         this.controllerMatrix = mc;
         this.controllerInverse = ic;
-        this.interpolasiController = interpolasiC;
+        this.interpolasiController = interpolasiC; 
         this.regresiController = rc;
         this.splController = sc;
         this.ioHelper = io;
@@ -72,6 +72,27 @@ public class CalculationPresenter {
     public void setInvMethod(String method) { this.invMethod = method; }
     public void setInterMethod(String method) { this.interMethod = method; }
     public void setSPLMethod(String method) { this.splMethod = method; }
+
+    // Fungsi untuk mereset state dan view
+    public void handleReset() {
+        // Reset state
+        this.currentFeature = "Determinan";
+        this.detMethod = "Kofaktor";
+        this.invMethod = "Adjoint";
+        this.interMethod = "Polinomial";
+        this.splMethod = "Gauss";
+        this.lastSearchMethod = "";
+        this.lastInputMethod = "GUI Input";
+        this.lastResult = "";
+        
+        // Reset view (clear input dan log)
+        Platform.runLater(() -> {
+            view.clearInput();
+            updateView();
+        });
+        
+        System.out.println("Sistem direset. Log dan Input dikosongkan.");
+    }
 
     public void updateView() {
         //Memanggil metode publik di View
@@ -193,13 +214,20 @@ public class CalculationPresenter {
         
         new Thread(() -> {
             try {
-                IOHelper.outputFile(lastSearchMethod, lastInputMethod, lastResult);
+                ioHelper.outputFile(lastSearchMethod, lastInputMethod, lastResult);
                 Platform.runLater(() -> System.out.println("Hasil berhasil diekspor ke file."));
             } catch (IOException e) {
                 Platform.runLater(() -> view.showErrorDialog("Gagal Ekspor", "Gagal menyimpan hasil: " + e.getMessage()));
                 e.printStackTrace(System.out);
             }
         }).start();
+    }
+
+    // Handler untuk tombol lihat log
+    public void handleShowLog() {
+        Platform.runLater(() -> {
+            view.showLogWindow();
+        });
     }
 
     public void handleCalculate() {
@@ -236,7 +264,7 @@ public class CalculationPresenter {
         
         Matrix inputMatrix = createInputMatrix(data, rowEff, colEff, selectedOperation);
         
-        // RE-INITIALIZE CONTROLLER: Memperbaiki masalah state model/log
+        // Reassign controllerMatrix jika perlu
         if (selectedOperation.equals("Determinan") || selectedOperation.equals("Invers")) {
             MatrixModel model = new MatrixModel(rowEff, colEff);
             model.setMatrixData(data); 
@@ -267,16 +295,11 @@ public class CalculationPresenter {
                 break;
         }
 
-        System.out.println("==================================================");
-        System.out.println("Perhitungan Selesai.");
     }
     
     //Fungsi yang menerima inputan matrix
     private Matrix createInputMatrix(double[][] data, int rowEff, int colEff, String selectedOperation) throws IllegalArgumentException {
         if (selectedOperation.equals("Regresi")) return null;
-        // if (selectedOperation.equals("SPL") && colEff != rowEff + 1) {
-        //     throw new IllegalArgumentException("Matriks Augmentasi SPL harus berukuran N x (N+1).");
-        // }
         Matrix inputMatrix = new Matrix(rowEff, colEff);
         inputMatrix.matrix = data;
         return inputMatrix;
@@ -329,7 +352,7 @@ public class CalculationPresenter {
         if (colEff != 2) {
             Platform.runLater(() -> view.showErrorDialog("Error Dimensi", "Interpolasi memerlukan matriks N x 2 (X dan Y).")); return;
         }
-        
+
         final double predictX; 
         if (!selectedMethod.equals("Bezier")) { 
             String xInputText = view.getPredictXInputText().trim();
@@ -349,8 +372,22 @@ public class CalculationPresenter {
             lastResult = "Titik Kontrol Bezier:\n" + formatMatrix(interpolasiResult.matrix);
         } else {
             double predictedY = interpolasiResult.matrix[0][1];
-            lastResult = "Koefisien Polinomial:\n" + formatMatrix(interpolasiResult.matrix) + 
-                        "\n\nPrediksi untuk X = " + predictX + ": Y = " + String.format("%.3f", predictedY);
+            // Domain Interpolasi
+            double xMin = Arrays.stream(inputMatrix.matrix).mapToDouble(row -> row[0]).min().orElse(Double.NaN);
+            double xMax = Arrays.stream(inputMatrix.matrix).mapToDouble(row -> row[0]).max().orElse(Double.NaN);
+            if (predictX < xMin || predictX > xMax) {
+                throw new IllegalArgumentException("Nilai X prediksi berada di luar domain interpolasi [" + xMin + ", " + xMax + "].");
+            }
+            else {
+                System.out.println("Nilai X prediksi berada dalam domain interpolasi [" + xMin + ", " + xMax + "].");
+            }
+            // String Domain Interpolasi
+            String domain = "[" + xMin + ", " + xMax + "]";
+            String persamaan = interpolasiController.createPolynomialEquationString(interpolasiController.getKoefList(inputMatrix));
+            lastResult = "Titik Sampel:\n" + formatMatrix(inputMatrix.matrix) + 
+                            "\n\nDomain Interpolasi= " + domain +
+                            "\n\nPersamaan Polinomial:\n" + persamaan +
+                            "\n\nPrediksi untuk X = " + predictX + ": Y = " + String.format("%.3f", predictedY);
         }
 
         Platform.runLater(() -> {
@@ -358,12 +395,24 @@ public class CalculationPresenter {
                 GridPane bResult = view.createResultMatrixGrid(interpolasiResult.matrix);
                 view.setupResultScene(bResult, currentFeature + " (Bezier - Titik Kontrol)");
             } else {
+                double[] listKoef = interpolasiController.getKoefList(inputMatrix);
+                String equation =interpolasiController.createPolynomialEquationString(listKoef); 
+                
+                // Ambil hasil prediksi Y dari hasil (asumsi ada di [0][1] berdasarkan kode lama)
                 double predictedY = interpolasiResult.matrix[0][1]; 
+                
                 GridPane mainResultGrid = new GridPane();
-                mainResultGrid.add(new javafx.scene.control.Label("Koefisien Polinomial:"), 0, 0);
-                mainResultGrid.add(view.createResultMatrixGrid(interpolasiResult.matrix), 0, 1);
+                
+                // Persamaan interpolasi y(x)
+                String pembuka = "Persamaan interpolasi y(x) dengan metode " + selectedMethod;
+                String keyText = "Nilai Y untuk X=" + String.format("%.3f", predictX) + " adalah " +String.format("%.3f", predictedY);
+                mainResultGrid.add(new javafx.scene.control.Label(pembuka), 0, 0);
+                mainResultGrid.add(new javafx.scene.control.Label(equation), 0, 1);
+                // Hasil evaluasi y(t) untuk x_t tertentu
                 mainResultGrid.add(new javafx.scene.control.Label("Hasil Prediksi:"), 0, 2);
-                mainResultGrid.add(view.createSingleResultGrid("Y untuk X=" + predictX, predictedY), 0, 3);
+                
+                mainResultGrid.add(new javafx.scene.control.Label(keyText),0,3);
+                
                 view.setupResultScene(mainResultGrid, currentFeature + " (" + selectedMethod + ")");
             }
         });
@@ -398,7 +447,7 @@ public class CalculationPresenter {
         if (xPredict != null) {
             double predictedY = regresiController.predict(regResult, xPredict);
             resultBuilder.append("\nPrediksi untuk X = ").append(Arrays.toString(xPredict))
-                        .append(": Y = ").append(String.format("%.3f", predictedY));
+                            .append(": Y = ").append(String.format("%.3f", predictedY));
         }
         lastResult = resultBuilder.toString();
 
@@ -458,6 +507,7 @@ public class CalculationPresenter {
         });
     }
 
+    //Fungsi yang membuat grid baru khusus SPL
     private GridPane createSPLResultGrid(SPLSolution splResult, String selectedMethod) {
         GridPane splResultGrid = new GridPane();
         
@@ -509,10 +559,11 @@ public class CalculationPresenter {
         int numRows = rows.length; int numCols = -1;
         double[][] matrixData = new double[numRows][];
 
+        // Parsing setiap baris
         for (int i = 0; i < numRows; i++) {
-            String[] elements = rows[i].trim().split("\\s+");
-            elements = java.util.Arrays.stream(elements).filter(s -> !s.isEmpty()).toArray(String[]::new);
-
+            // Membersihkan whitespace di awal/akhir dan mengganti whitespace berturut-turut dengan spasi tunggal
+            String lineClean = rows[i].trim().replaceAll("\\s+", " ");
+            String[] elements = lineClean.split(" ");
             if (numCols == -1) {
                 numCols = elements.length;
                 if (numCols == 0) throw new IllegalArgumentException("Baris pertama kosong. Matriks tidak valid.");
@@ -533,7 +584,7 @@ public class CalculationPresenter {
         }
         return matrixData;
     }
-
+    // Fungsi yang mengubah text menjadi array X untuk regresi
     private double[] parseRegressionPredictX(String predictXRegresiText, int numVarX) throws NumberFormatException, IllegalArgumentException {
         if (predictXRegresiText.isEmpty()) return null;
         

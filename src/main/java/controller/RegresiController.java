@@ -52,7 +52,6 @@ public class RegresiController {
     }
     
     //Metode Utama Perhitungan Regresi
-    
     public RegresiResult calculateRegression(Matrix M, Matrix b, int degree) throws Exception {
         System.out.println("Tahap 1: Membangun Matriks Koefisien X (Basis Monomial)");
         Matrix X = buildMatrixX(M, degree);
