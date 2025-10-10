@@ -15,7 +15,7 @@ public class AugmentedMethod {
         for (int i = 0; i < n; i++) {
             double pivot = red.matrix[i][i];
             // Matriks singular
-            if (Math.abs(pivot) < 1e-12) {
+            if (pivot == 0) {
                 System.out.println("Matriks singular, tidak dapat diinvers.");
                 return null;
             }

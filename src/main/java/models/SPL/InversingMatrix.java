@@ -8,8 +8,7 @@ public class InversingMatrix {
     Operators op = new Operators();
     AugmentedMethod inv = new AugmentedMethod();
 
-    public Matrix InversingMethod(Matrix M)
-    {
+    public Matrix InversingMethod(Matrix M) {
         Matrix M1 = op.removeLastColumn(M);
         Matrix M2 = op.getLastColumn(M);
         
@@ -23,7 +22,7 @@ public class InversingMatrix {
         Determinan det = new Determinan();
         double detValue = det.cofactorExpansion(M1);
         
-        if (Math.abs(detValue) < 1e-12)
+        if (detValue == 0)
         {
             System.out.println("ERROR: Matriks singular (det = 0), tidak dapat diinvers.");
             System.out.println("SPL tidak memiliki solusi unik.");

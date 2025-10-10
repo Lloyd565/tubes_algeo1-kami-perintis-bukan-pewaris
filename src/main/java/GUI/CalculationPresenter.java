@@ -305,8 +305,7 @@ public class CalculationPresenter {
         }
         System.out.println("Memeriksa determinan matriks menggunakan metode OBE...");
         double detMatrix = controllerMatrix.calculateDeterminant(inputMatrix, "OBE"); 
-        final double EPSILON = 1e-9; 
-        if (Math.abs(detMatrix) < EPSILON) {
+        if (Math.abs(detMatrix) == 0) {
             Platform.runLater(() -> view.showErrorDialog("Error Invers", "Matriks tidak memiliki invers karena determinannya nol.")); return; 
         }
         System.out.printf("Determinan Matriks %.3f ≠ 0. Melanjutkan perhitungan invers.\n", detMatrix);
@@ -501,7 +500,6 @@ public class CalculationPresenter {
     
     //Fungsi yang mengubah text menjadi matrix dengan menggunakan regex
     private double[][] parseMatrixInput(String text) throws NumberFormatException, IllegalArgumentException {
-        IOHelper io = new IOHelper();
 
         String cleanedText = text.trim();
         if (cleanedText.isEmpty()) throw new IllegalArgumentException("Input matriks tidak boleh kosong.");

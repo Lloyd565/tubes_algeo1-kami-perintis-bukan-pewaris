@@ -14,7 +14,7 @@ public class RankHelper {
         for (int i = 0; i < col; i++) {
             int j;
             for (j = 0; j < row; j++) {
-                if (!rowSelected[j] && Math.abs(mat.matrix[j][i]) > 1e-9)
+                if (!rowSelected[j] && Math.abs(mat.matrix[j][i]) != 0.0)
                     break;
             }
 

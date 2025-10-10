@@ -93,7 +93,7 @@ public class RegresiController {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < coeffs.length; i++) {
             double c = coeffs[i];
-            if (Math.abs(c) < 1e-9) continue; // skip klo coeff 0
+            if (Math.abs(c) == 0) continue; // skip klo coeff 0
 
             if (sb.length() > 0) {
                 sb.append(c >= 0 ? " + " : " - ");
