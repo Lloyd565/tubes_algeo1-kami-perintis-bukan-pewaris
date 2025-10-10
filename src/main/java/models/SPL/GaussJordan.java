@@ -5,16 +5,28 @@ import helpers.OBE;
 import helpers.FormatOBEGauss;
 
 public class GaussJordan {
-    public Matrix backwardElimination (Matrix matrix){
+    public Matrix backwardElimination(Matrix matrix) {
         Operators op = new Operators();
         OBE obe = new OBE();
         Matrix res = op.copyMatrix(matrix);
 
-        for (int i = res.rowEff - 1; i >= 0 ; i--) {
-            // Normalisasi agar lead 1
-            double pivot = res.matrix[i][i];
-            System.out.printf("Mengalikan baris %d dengan %.3f\n",i+1,pivot);
-            if (Math.abs(pivot) > 1e-9) {
+        for (int i = res.rowEff - 1; i >= 0; i--) {
+            int pivotCol = -1;
+            for (int j = 0; j < res.colEff - 1; j++) {
+                if (Math.abs(res.matrix[i][j]) > 1e-10) {
+                    pivotCol = j;
+                    break;
+                }
+            }
+            
+            if (pivotCol == -1) continue;
+            
+            // Normalisasi pivot = 1
+            double pivot = res.matrix[i][pivotCol];
+            System.out.printf("Mengalikan baris %d dengan %.3f (pivot di kolom %d)\n", 
+                            i+1, 1.0/pivot, pivotCol);
+            
+            if (Math.abs(pivot) > 1e-10) {
                 for (int j = 0; j < res.colEff; j++) {
                     res.matrix[i][j] /= pivot;
                 }
@@ -22,14 +34,18 @@ public class GaussJordan {
 
             // Eliminasi ke atas
             for (int k = i - 1; k >= 0; k--) {
-                double factor = res.matrix[k][i];
-                res = obe.subMultiplyRow(res, k, i, factor);
+                double factor = res.matrix[k][pivotCol];
+                if (Math.abs(factor) > 1e-10) {
+                    res = obe.subMultiplyRow(res, k, i, factor);
+                    System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", 
+                                    k+1, i+1, factor);
+                }
             }
         }
         return res;
     }
 
-    public Matrix gaussJordanMethod (Matrix matrix){
+    public Matrix gaussJordanMethod(Matrix matrix) {
         Gauss g = new Gauss();
         FormatOBEGauss hasilFormat = g.forwardElimination(matrix);
         Matrix res = hasilFormat.getHasilMatrix();

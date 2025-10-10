@@ -45,7 +45,7 @@ public class SPLController {
         // Jenis2 solusi
         if (type == 0) {
             result.type = 0;
-            result.solutionType = "Solusi Tidak Ada (Inconsistent)";
+            result.solutionType = " Solusi Tidak Ada";
             System.out.println("SPL tidak memiliki solusi.");
             return result;
         }
@@ -64,6 +64,7 @@ public class SPLController {
 
                 case 2: // Gauss-Jordan
                     Matrix reduced = gj.gaussJordanMethod(augmented);
+                    reduced.writeMatrix(augmented); //DDEEBBUGG
                     int n = reduced.rowEff;
                     sol = new double[n];
                     for (int i = 0; i < n; i++) {
@@ -129,7 +130,7 @@ public class SPLController {
         boolean[] pivot = new boolean[n];
         for (int i = 0; i < rows; i++) {
             for (int j = 0; j < n; j++) {
-                if (Math.abs(reduced.matrix[i][j]) > 1e-9) {
+                if (Math.abs(reduced.matrix[i][j]) != 0) {
                     pivot[j] = true;
                     break;
                 }
@@ -158,40 +159,42 @@ public class SPLController {
         }
         
         // Cetak solusi tiap variabel SPL (Pivot variables)
-        for (int i = 0; i < n; i++) {
-            if (pivot[i]) {
-                double constant = reduced.matrix[i][n];
-                StringBuilder expr = new StringBuilder();
-                boolean firstTerm = true;
-
-                // Cek konstanta
-                if (Math.abs(constant) > 1e-9) {
-                    expr.append(String.format("%.3f", constant));
-                    firstTerm = false;
+        for (int i = 0; i < rows; i++) {
+            // cari kolom pivot sebenarnya (karena bisa bukan di diagonal)
+            int pivotCol = -1;
+            for (int j = 0; j < n; j++) {
+                if (Math.abs(reduced.matrix[i][j]) != 0) {
+                    pivotCol = j;
+                    break;
                 }
+            }
+            if (pivotCol == -1) continue; // baris kosong
 
-                // Cek variabel bebas di sisi kanan
-                for (int j = i + 1; j < n; j++) {
-                    if (Math.abs(reduced.matrix[i][j]) > 1e-9) {
-                        double coef = -reduced.matrix[i][j];
-                        String var = paramNames[j];
-                        if (var != null) {
-                            if (!firstTerm) {
-                                expr.append(coef >= 0 ? " + " : " - ");
-                            } else if (coef < 0) {
-                                expr.append("-");
-                            }
-                            expr.append(String.format("%.3f*%s", Math.abs(coef), var));
-                            firstTerm = false;
-                        }
+            double constant = reduced.matrix[i][n];
+            StringBuilder expr = new StringBuilder();
+            boolean firstTerm = true;
+
+            if (Math.abs(constant) != 0) {
+                expr.append(String.format("%.3f", constant));
+                firstTerm = false;
+            }
+
+            // Sisanya: variabel bebas
+            for (int j = pivotCol + 1; j < n; j++) {
+                if (Math.abs(reduced.matrix[i][j]) != 0) {
+                    double coef = -reduced.matrix[i][j];
+                    String var = paramNames[j];
+                    if (var != null) {
+                        if (!firstTerm) expr.append(coef >= 0 ? " + " : " - ");
+                        else if (coef < 0) expr.append("-");
+                        expr.append(String.format("%.3f*%s", Math.abs(coef), var));
+                        firstTerm = false;
                     }
                 }
-
-                if (expr.length() == 0){
-                    expr.append("0");
-                }
-                solutions.add(String.format("x%d = %s", i + 1, expr));
             }
+
+            if (expr.length() == 0) expr.append("0");
+            solutions.add(String.format("x%d = %s", pivotCol + 1, expr));
         }
         return solutions;
     }
