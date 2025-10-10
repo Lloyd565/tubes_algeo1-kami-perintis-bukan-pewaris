@@ -88,7 +88,7 @@ public class BezierInterpolation {
         System.out.println("Menghitung Titik Kontrol Ordinat (By) = T_inv * Sy...");
         Matrix By = op.multiplyMatrix(Tinv, Sy);
         
-        System.out.println("Menggabungkan Bx dan By menjadi matriks Titik Kontrol Internal B.");
+        System.out.println("Menggabungkan Bx dan By menjadi matriks Titik Kontrol B.");
         Matrix B = op.mergeColumn(Bx, By);
 
         // Membuat output segmen lengkap

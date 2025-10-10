@@ -342,7 +342,7 @@ public class CalculationPresenter {
         lastResult = "Matriks Invers:\n" + formatMatrix(inversResult.matrix);
 
         Platform.runLater(() -> {
-            javafx.scene.control.TextArea invResultArea = view.createResultMatrixTextArea(inversResult.matrix);
+            javafx.scene.control.TextArea invResultArea = view.createResultMatrixArea(inversResult.matrix);
             
             // Masukkan TextArea ke GridPane agar sesuai dengan setupResultScene
             GridPane resultGridWrapper = new GridPane();
@@ -397,11 +397,11 @@ public class CalculationPresenter {
 
         Platform.runLater(() -> {
             if (selectedMethod.equals("Bezier")) {
-                javafx.scene.control.TextArea bResultArea = view.createResultMatrixTextArea(interpolasiResult.matrix);
+                javafx.scene.control.TextArea bResultArea = view.createResultMatrixArea(interpolasiResult.matrix);
                 GridPane resultGridWrapper = new GridPane();
                 resultGridWrapper.add(new javafx.scene.control.Label("Titik Kontrol Bezier:"), 0, 0);
                 resultGridWrapper.add(bResultArea, 0, 1);
-                GridPane.setHgrow(bResultArea, Priority.ALWAYS); // FIX: Tambahkan Hgrow
+                GridPane.setHgrow(bResultArea, Priority.ALWAYS);
                 
                 view.setupResultScene(resultGridWrapper, currentFeature + " (Bezier - Titik Kontrol)");
             } else {
@@ -528,9 +528,9 @@ public class CalculationPresenter {
             for (int i = 0; i < splResult.singleSolution.length; i++) {
                 solutions.add(String.format("x%d = %.3f", i + 1, splResult.singleSolution[i]));
             }
-            splResultBox.getChildren().add(view.createSolutionVBox(splResult.solutionType + " (x1, x2, ...):", solutions));
+            splResultBox.getChildren().add(view.createSolutionBox(splResult.solutionType + " (x1, x2, ...):", solutions));
         } else if (splResult.type == 2 && (selectedMethod.equals("Gauss") || selectedMethod.equals("Gauss-Jordan-SPL"))) {
-            splResultBox.getChildren().add(view.createSolutionVBox(splResult.solutionType + " (Solusi Parametrik):", splResult.parametricSolutions));
+            splResultBox.getChildren().add(view.createSolutionBox(splResult.solutionType + " (Solusi Parametrik):", splResult.parametricSolutions));
         } else {
             GridPane statusGrid = new GridPane(); // Gunakan GridPane untuk menampilkan status singkat
             statusGrid.add(new javafx.scene.control.Label("Status:"), 0, 0);
