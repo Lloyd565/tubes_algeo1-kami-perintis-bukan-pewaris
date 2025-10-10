@@ -20,7 +20,7 @@ public class driverPolynomialRegression {
 
         try {
             //Baca file input
-            String filename = "test/PolynomialRegression/regresi_input.txt";
+            String filename = "test/Regresi/regresi_001.txt";
             FileData data = io.parseFileRegression(filename);
 
             //Bangun matriks X
