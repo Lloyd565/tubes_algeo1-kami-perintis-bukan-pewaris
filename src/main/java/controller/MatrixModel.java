@@ -8,6 +8,7 @@ public class MatrixModel {
     private Matrix matrix;
     private int rows;
     private int cols;
+
     // Constructor untuk membuat matriks kosong dengan ukuran tertentu
     public MatrixModel(int rows, int cols) {
         this.rows = rows;
@@ -16,7 +17,6 @@ public class MatrixModel {
     }
 
     // Mengonversi input dari TextField menjadi matriks
-
     public void setMatrixFromTextFields(TextField[][] matrixFields) {
         IOHelper io = new IOHelper();
         for (int i = 0; i < rows; i++) {

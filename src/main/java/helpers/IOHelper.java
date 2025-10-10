@@ -85,7 +85,7 @@ public class IOHelper {
 
         return M;
     }
-
+    // Membaca matriks dari file dengan penanganan kesalahan dan prompt ulang
     public static Matrix inputMatrixFromFile() throws IOException {
         Scanner input = new Scanner(System.in);
 
@@ -121,17 +121,14 @@ public class IOHelper {
             }
         }
     }
-    
+    // Inner class untuk menyimpan data yang dibaca dari file input
     public class FileData { 
         public Matrix M;      // variabel independen
         public Matrix b;      // variabel dependen
         public int degree;    // derajat polinomial
     }
 
-    /** * Membaca dan mem-parsing data regresi dari file. 
-     * @param filename Nama file input.
-     * @return Objek FileData yang berisi matriks M, b, dan derajat polinomial.
-     */
+    // Membaca file untuk Regresi
     public FileData parseFileRegression(String filename) throws IOException {
         IOHelper io = new IOHelper();
         List<double[]> rows = new ArrayList<>();
@@ -180,12 +177,13 @@ public class IOHelper {
         result.degree = degree;
         return result;
     }
-
+    // Cek apakah nama file sudah ada di folder result
     public static boolean checkFileName(String nama) {
         Path cek = Paths.get(System.getProperty("user.dir"), "result", nama).toAbsolutePath();
         return !Files.exists(cek);
     }
 
+    // Menyimpan hasil ke file dengan prompt nama file di GUI
     public static void outputFile(String searchMethod, String inputMethod, String result) throws IOException {
         try {
             // Menggunakan JavaFX Dialog untuk input di GUI thread
@@ -226,7 +224,7 @@ public class IOHelper {
             throw new IOException("Gagal mendapatkan nama file: " + e.getMessage(), e);
         }
     }
-
+    // Prompt dialog untuk mendapatkan nama file di GUI thread
     private static String promptForFileName() {
     String fileName = null;
     boolean validName = false;

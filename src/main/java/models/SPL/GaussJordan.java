@@ -2,10 +2,12 @@ package models.SPL;
 import datatypes.Matrix;
 import datatypes.Operators;
 import helpers.OBE;
-import helpers.FormatOBEGauss;
-
 public class GaussJordan {
     public Matrix backwardElimination(Matrix matrix) {
+        System.out.println("======================================================================");
+        System.out.println("Memulai Eliminasi Mundur untuk mendapatkan bentuk Matriks Eselon Baris Tereduksi (RREF)");
+        System.out.println("Matriks Awal:");
+        matrix.writeMatrix(matrix);
         Operators op = new Operators();
         OBE obe = new OBE();
         Matrix res = op.copyMatrix(matrix);
@@ -23,8 +25,8 @@ public class GaussJordan {
             
             // Normalisasi pivot = 1
             double pivot = res.matrix[i][pivotCol];
-            System.out.printf("Mengalikan baris %d dengan %.3f (pivot di kolom %d)\n", 
-                            i+1, 1.0/pivot, pivotCol);
+            System.out.printf("Mengalikan baris %d dengan %.3f (pivot di kolom %d)\n", i+1, 1.0/pivot, pivotCol);
+            res.writeMatrix(res);
             
             if (Math.abs(pivot) > 1e-10) {
                 for (int j = 0; j < res.colEff; j++) {
@@ -37,20 +39,20 @@ public class GaussJordan {
                 double factor = res.matrix[k][pivotCol];
                 if (Math.abs(factor) > 1e-10) {
                     res = obe.subMultiplyRow(res, k, i, factor);
-                    System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", 
-                                    k+1, i+1, factor);
+                    System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", k+1, i+1, factor);
+                    res.writeMatrix(res);
                 }
             }
         }
-        return res; // Matriks dalam RREF
+        return res; 
     }
 
     public Matrix gaussJordanMethod(Matrix matrix) {
         Gauss g = new Gauss();
-        // 1. Eliminasi Maju (ke bentuk REF)
+        //Eliminasi Maju
         Matrix res = g.forwardElimination(matrix).getHasilMatrix();
-        
-        // 2. Eliminasi Mundur (ke bentuk RREF)
+
+        //Eliminasi Mundur
         return backwardElimination(res);
     }
 }

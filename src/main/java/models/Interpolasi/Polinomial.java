@@ -26,8 +26,8 @@ public class Polinomial {
         }
         
         System.out.printf("   Matriks Augmentasi %dx%d berhasil dibentuk.\n", n, n + 1);
-        
-        // 2. Menyelesaikan SPL [A | B] menggunakan metode Gauss
+
+        //Menyelesaikan SPL [A | B] menggunakan metode Gauss
         System.out.println("Menyelesaikan SPL untuk mencari koefisien Polinomial c0, c1, ...");
         // Koefisien yang dikembalikan adalah [c0, c1, ..., c(n-1)]
         Gauss gauss = new Gauss();
@@ -60,7 +60,7 @@ public class Polinomial {
         System.out.printf("Hasil Prediksi Y untuk X = %.3f adalah: %.3f\n", predictX, result);
         System.out.println("==================================================");
 
-        // 2. Menggabungkan koefisien dan hasil prediksi ke dalam Matrix output
+        //Menggabungkan koefisien dan hasil prediksi ke dalam Matrix output
         
         // Buat matriks hasil yang berukuran n x 2
         Matrix resultMatrix = new Matrix(n, 2);

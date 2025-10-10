@@ -18,7 +18,7 @@ public class BezierInterpolation {
 
         System.out.printf("Memulai Pembentukan SPL Bezier (N=%d titik sampel, M=%d persamaan/variabel).\n", n, m);
 
-        // 1. Matriks T (Tridiagonal)
+        //Matriks T (Tridiagonal)
         System.out.printf("Membangun Matriks Koefisien Tridiagonal T (%dx%d).\n", m, m);
         Matrix T = new Matrix(m, m);
         for (int i = 0; i < m; i++) {
@@ -36,7 +36,7 @@ public class BezierInterpolation {
             System.out.println();
         }
 
-        // 2. Membangun Matriks Hasil (Sisi Kanan)
+        //Membangun Matriks Hasil (Sisi Kanan)
         System.out.println("Membangun Matriks Hasil Sx (Absis) dan Sy (Ordinat).");
         // Pisah absis dan ordinat titik sampel
         Matrix Sx = new Matrix(m, 1);
@@ -68,6 +68,7 @@ public class BezierInterpolation {
         return new Matrix[]{T, Sx, Sy};
     }
 
+    // Fungsi utama untuk mendapatkan titik kontrol B
     public Matrix getControlPoints(Matrix samples) {
         System.out.println("Memulai Perhitungan Titik Kontrol Internal B (B1 hingga B" + (samples.getRowCount() - 1) + ")");
         
@@ -126,6 +127,7 @@ public class BezierInterpolation {
         return segmentOutput;
     }
 
+    // Fungsi untuk input titik sampel
     public Matrix inputSamples() {
         System.out.print("Masukkan jumlah titik sampel : ");
         int n = input.nextInt();

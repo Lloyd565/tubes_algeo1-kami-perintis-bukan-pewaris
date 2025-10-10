@@ -38,6 +38,7 @@ public class CramerRule {
     /* Implementasi Aturan Cramer (Cramer Rule)
     */
     public Matrix cramerRule (Matrix m){
+        System.out.println("======================================================================");
         System.out.println("Memulai Penyelesaian SPL menggunakan Aturan Cramer.");
 
         int n = m.rowEff;
@@ -55,7 +56,6 @@ public class CramerRule {
         //Ekstraksi Matriks Konstanta b
         Matrix konstanta = constantMatrix(m);
         
-        //Hitung Determinan A
         Determinan det = new Determinan() ;
         System.out.println("Menghitung Determinan Matriks Koefisien A (det(A)).");
         double detA = det.determinanOBE(spl);
@@ -73,14 +73,14 @@ public class CramerRule {
         for (int i = 0 ; i < n ; i++){
             System.out.printf(">> Menghitung variabel x_%d:\n", i + 1);
             
-            // a. Membangun A_i
+            //Membangun A_i
             Matrix temp = switchColumn(spl, konstanta, i);
             
-            // b. Hitung det(A_i)
+            //Hitung det(A_i)
             System.out.printf("   Menghitung det(A_%d)...\n", i + 1);
             double detAi = det.determinanOBE(temp);
             
-            // c. Hitung Xi
+            //Hitung Xi
             double Xi = detAi / detA;
             result.matrix[i][0] = Xi;
             

@@ -15,8 +15,13 @@ public class Gauss {
         double[] multiplierList = new double[res.rowEff];
         
         int currRow = 0;
-        
+
         // Loop col
+        // Print matrix awal
+        System.out.println("======================================================================");
+        System.out.println("Memulai Eliminasi Maju untuk mendapatkan bentuk Matriks Eselon Baris (REF)");
+        System.out.println("Matriks Awal:");
+        res.writeMatrix(res);
         for (int col = 0; col < res.colEff - 1 && currRow < res.rowEff; col++) {
             
             // Cari baris dgn elemen terbesar
@@ -39,6 +44,7 @@ public class Gauss {
             if (rowMax != currRow) {
                 res = obe.swapRows(res, currRow, rowMax);
                 System.out.println("Menukar baris " + currRow + " dengan baris " + rowMax);
+                res.writeMatrix(res);
                 countSwitch++;
             }
             
@@ -47,6 +53,7 @@ public class Gauss {
                 double factor = res.matrix[k][col] / res.matrix[currRow][col];
                 res = obe.subMultiplyRow(res, k, currRow, factor);
                 System.out.printf("Mengurangi baris %d dengan baris %d dikali %.3f\n", k+1, currRow+1, factor);
+                res.writeMatrix(res);
                 countMultiply++;
             }
             

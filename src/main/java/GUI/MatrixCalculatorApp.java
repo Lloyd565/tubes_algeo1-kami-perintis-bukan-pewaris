@@ -16,7 +16,7 @@ public class MatrixCalculatorApp extends Application {
     @Override
     public void start(Stage primaryStage) {
         //Inisialisasi model dan controller
-        // MatrixModel diinisialisasi di sini, tetapi akan diganti oleh Presenter/handleCalculate
+        // Inisialisasi model
         MatrixModel initialModel = new MatrixModel(1, 1);
         
         MatrixController controllerMatrix = new MatrixController(initialModel);
@@ -29,7 +29,7 @@ public class MatrixCalculatorApp extends Application {
         //Inisialisasi view
         MainLayout view = new MainLayout();
         
-        // --- 3. Inisialisasi Presenter (Logic Layer) ---
+        //Inisialisasi Presenter (Logic Layer)
         CalculationPresenter presenter = new CalculationPresenter(
             view, 
             controllerMatrix, 

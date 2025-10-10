@@ -11,6 +11,7 @@ public class InversingMatrix {
     // M  Matriks Augmentasi [A|B]
     public Matrix InversingMethod(Matrix M)
     {
+        System.out.println("======================================================================");
         System.out.println("Memulai Penyelesaian SPL menggunakan Metode Invers");
         
         // 1. Pisahkan A dan B

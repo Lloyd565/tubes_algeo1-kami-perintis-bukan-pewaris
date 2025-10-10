@@ -9,12 +9,7 @@ public class InterpolasiController {
     public BezierInterpolation bi = new BezierInterpolation();
     Polinomial polinomial = new Polinomial();
 
-    /**
-     * Menghitung interpolasi berdasarkan metode yang dipilih secara implisit oleh nilai predictX.
-     * * @param points Matriks N x 2 yang berisi titik sampel (X, Y).
-     * @param predictX Nilai X yang ingin diprediksi. Jika Double.NaN, diasumsikan metode Bezier dipilih.
-     * @return Matriks hasil (koefisien + prediksi Y untuk Polinomial/Lagrange, atau Titik Kontrol untuk Bezier).
-     */
+    // Metode utama untuk memilih metode interpolasi dan melakukan perhitungan
     public Matrix calculateInterpolasi(Matrix points, double predictX) {
         if (Double.isNaN(predictX)) {
             // Metode Bezier dipilih (Tidak memerlukan nilai X prediksi)
@@ -76,11 +71,10 @@ public class InterpolasiController {
                     koefString = String.format("%.3f", absKoef); 
                 } 
                 else if (Math.abs(absKoef - 1.0) < EPSILON) { 
-                    // Koefisien adalah 1 atau -1, jangan tampilkan angkanya (misal: hanya tulis "x")
+                    // Koefisien adalah 1 atau -1
                     koefString = ""; 
                 } 
                 else { 
-                    // Koefisien lainnya
                     // Tampilkan koefisien dengan format 3 desimal
                     koefString = String.format("%.3f", absKoef);
                 }
@@ -103,7 +97,7 @@ public class InterpolasiController {
              return "y(x) = 0.000";
         }
         
-        // Tambahkan "y(x) = " di depan hasil yang sudah bersih
+
         return "y(x) = " + sb.toString();
     }
 

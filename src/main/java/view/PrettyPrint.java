@@ -5,6 +5,7 @@ import java.math.RoundingMode;
 
 public class PrettyPrint {
     
+    // Mencetak matriks dengan format rapi
     public static String printMatrix(double[][] matrix, int decimalPlaces) {
         if (matrix == null || matrix.length == 0) {
             return "[ Matriks Kosong ]";
@@ -53,11 +54,12 @@ public class PrettyPrint {
         
         return result.toString();
     }
-    
+    // Overloaded method dengan default 3 desimal
     public static String printMatrix(double[][] matrix) {
         return printMatrix(matrix, 3);
     }
     
+    // Menghitung lebar kolom untuk format rapi
     private static int[] calculateColumnWidths(double[][] matrix, int decimalPlaces) {
         int cols = matrix[0].length;
         int[] columnWidths = new int[cols];
@@ -78,14 +80,14 @@ public class PrettyPrint {
         
         return columnWidths;
     }
-    
+    // Mencetak judul di atas matriks
     public static String printMatrixWithTitle(String title, double[][] matrix, int decimalPlaces) {
         StringBuilder result = new StringBuilder();
         result.append(title).append("\n");
         result.append(printMatrix(matrix, decimalPlaces));
         return result.toString();
     }
-    
+    // Fungsi overload dengan default 3 desimal
     public static String printMatrixWithTitle(String title, double[][] matrix) {
         return printMatrixWithTitle(title, matrix, 3);
     }

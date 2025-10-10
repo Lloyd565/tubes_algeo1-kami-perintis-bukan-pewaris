@@ -6,7 +6,7 @@ import models.SPL.Gauss;
 public class Determinan {
     public double determinanOBE (Matrix matrix) {
         
-        // --- Perbaikan Utama: Tangani Matriks 1x1 ---
+        // Kasus basis: Matriks 1x1
         if (matrix.rowEff == 1 && matrix.colEff == 1) {
             System.out.println("-> Basis Eliminasi: Matriks 1x1. Determinan = elemen diagonal.");
             return matrix.matrix[0][0];

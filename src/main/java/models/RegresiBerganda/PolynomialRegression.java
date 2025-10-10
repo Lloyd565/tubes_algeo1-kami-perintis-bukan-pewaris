@@ -7,6 +7,7 @@ import java.util.*;
 
 public class PolynomialRegression {
     
+    // Memprediksi nilai Y untuk input X menggunakan koefisien regresi polinomial
     public double predict (double[] coeffs, List<int[]> basis, double[] x) {
         System.out.println("==================================================");
         System.out.printf("Memulai Prediksi Y untuk X = %s\n", Arrays.toString(x));
@@ -41,9 +42,7 @@ public class PolynomialRegression {
         return res;
     }
 
-    /* Polynomial Regression Coefficient
-     * Menghitung koefisien regresi polinomial menggunakan metode least squares (a = (X^T * X)^-1 * X^T * b)
-     */
+    // Fungsi untuk menghitung koefisien regresi polinomial
     public Matrix PolynomRegCoff(Matrix X, Matrix b){
         System.out.println("Memulai Perhitungan Koefisien Regresi Polinomial (Metode Least Squares).");
         System.out.printf("Matriks Koefisien X: %dx%d. Matriks Hasil b: %dx%d.\n", X.rowEff, X.colEff, b.rowEff, b.colEff);

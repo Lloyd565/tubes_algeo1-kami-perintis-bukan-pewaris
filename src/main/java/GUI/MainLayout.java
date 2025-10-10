@@ -22,7 +22,6 @@ import view.PrettyPrint;
 import java.io.File;
 import java.io.PrintStream;
 import java.util.List;
-import java.util.Arrays;
 
 public class MainLayout {
 
@@ -106,7 +105,6 @@ public class MainLayout {
     }
     
     // SETUP
-
     public void setPresenter(CalculationPresenter presenter) {
         this.presenter = presenter;
 
@@ -232,9 +230,10 @@ public class MainLayout {
         HBox fileBox = new HBox(10, importButton, eksportButton); fileBox.setAlignment(Pos.CENTER_LEFT);
         initialGrid.add(fileBox, 1, contentRow++); GridPane.setHalignment(fileBox, HPos.LEFT);
         
+        // Tambahan Input Prediksi X untuk Interpolasi dan Regresi
         HBox predictXInterpBox = new HBox(10, predictXLabel, predictXInput); predictXInterpBox.setAlignment(Pos.CENTER_LEFT);
+        predictXInput.setPromptText("Kosongkan untuk hanya menghitung koefisien (Polinomial). Isi untuk prediksi Y.");
         initialGrid.add(predictXInterpBox, 1, contentRow++); GridPane.setHalignment(predictXInterpBox, HPos.LEFT);
-        
         HBox predictXRegresiBox = new HBox(10, predictXRegresiLabel, predictXRegresiInput); predictXRegresiBox.setAlignment(Pos.CENTER_LEFT);
         predictXRegresiInput.setPrefHeight(40);
         initialGrid.add(predictXRegresiBox, 1, contentRow++); GridPane.setHalignment(predictXRegresiBox, HPos.LEFT);
@@ -364,15 +363,17 @@ public class MainLayout {
         resultContainer.setMaxWidth(Double.MAX_VALUE); // PENTING: Maksimumkan lebar VBox
         resultContainer.setStyle("-fx-border-color: lightgray; -fx-padding: 10;");
         
-        // 3. Masukkan resultContainer ke dalam ScrollPane
+        //Masukkan resultContainer ke dalam ScrollPane
         javafx.scene.control.ScrollPane scrollPane = new javafx.scene.control.ScrollPane(resultContainer);
-        scrollPane.setFitToWidth(true); // Pastikan scrollpane menyesuaikan lebar
+        
+        //Scrollpane untuk bisa di scroll horizontal dan vertical
         scrollPane.setPrefHeight(270); 
         scrollPane.setVbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        scrollPane.setHbarPolicy(javafx.scene.control.ScrollPane.ScrollBarPolicy.AS_NEEDED);
         
         GridPane.setMargin(scrollPane, new Insets(10, 0, 10, 0));
         initialGrid.add(scrollPane, 1, row++); 
-        GridPane.setHalignment(scrollPane, HPos.CENTER);
+        GridPane.setHalignment(scrollPane, HPos.LEFT);
         
         // Tampilkan tombol log dan pastikan dia dimanage/visible di result scene
         showLogButton.setVisible(true); showLogButton.setManaged(true);
@@ -388,20 +389,38 @@ public class MainLayout {
     // Fungsi untuk membuat GridPane hasil tunggal (untuk Determinan & Regresi)
     public GridPane createSingleResultGrid(String title, double value) { 
         GridPane resultGrid = new GridPane();
-        resultGrid.setVgap(10); resultGrid.setHgap(10); resultGrid.setAlignment(Pos.CENTER);
-        resultGrid.add(new Label(title + ":"), 0, 0);
-        resultGrid.add(new Label(String.format("%.3f", value)), 1, 0); 
+        resultGrid.setVgap(10); 
+        resultGrid.setHgap(10); 
+        
+        resultGrid.setAlignment(Pos.TOP_LEFT);
+        
+        //Collumn Constraints agar kolom nilai meregang
+        ColumnConstraints colTitle = new ColumnConstraints();
+        ColumnConstraints colValue = new ColumnConstraints();
+        colValue.setHgrow(Priority.ALWAYS); // Kolom nilai akan mengisi ruang
+        resultGrid.getColumnConstraints().addAll(colTitle, colValue);
+        
+        Label titleLabel = new Label(title + ":");
+        Label valueLabel = new Label(String.format("%.3f", value));
+        
+        // Label dimasukkan ke Grid
+        resultGrid.add(titleLabel, 0, 0);
+        resultGrid.add(valueLabel, 1, 0); 
+        
+        GridPane.setHalignment(titleLabel, HPos.LEFT);
+        GridPane.setHalignment(valueLabel, HPos.LEFT);
         return resultGrid;
-    }
 
-    // Untuk hasil matriks (Det, Invers, SPL, dll)
+        
+}    // Untuk hasil matriks (Det, Invers, SPL, dll)
     public TextArea createResultMatrixArea(double[][] result) {
         TextArea resultArea = new TextArea();
         resultArea.setEditable(false);
-        resultArea.setWrapText(false);
+        resultArea.setWrapText(false); 
         resultArea.setPrefHeight(200);
         resultArea.setMaxWidth(Double.MAX_VALUE);
         resultArea.setStyle("-fx-font-family: 'Courier New'; -fx-font-size: 13px;");
+        
 
         if (result != null && result.length > 0) {
             String prettyMatrix = PrettyPrint.printMatrix(result, 3);
@@ -425,8 +444,14 @@ public class MainLayout {
         for (String sol : solutions) {
             TextArea solArea = new TextArea(sol);
             solArea.setEditable(false);
-            solArea.setWrapText(true);
+            
+            solArea.setWrapText(false); 
+            
             solArea.setMaxWidth(Double.MAX_VALUE);
+            
+            // Mengatur tinggi TextArea agar menyesuaikan baris konten
+            solArea.setPrefRowCount(Math.min(10, (int) (sol.lines().count() + 2)));
+            
             solutionBox.getChildren().add(solArea);
         }
 
@@ -452,6 +477,7 @@ public class MainLayout {
         clearLog();
     }
     
+    // Dialog Error
     public void showErrorDialog(String title, String message) { 
         // Logika Error Dialog
         Stage errorStage = new Stage();

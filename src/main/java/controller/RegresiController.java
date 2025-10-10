@@ -14,7 +14,6 @@ public class RegresiController {
     PolynomialRegression regresiModel = new PolynomialRegression();
 
     public Matrix buildMatrixX (Matrix M, int degree){
-        // Logika tetap sama: membangun matriks X (basis polinomial)
         int n = M.rowEff;
         int k = M.colEff;
 
@@ -35,8 +34,7 @@ public class RegresiController {
         }
         return X;
     }
-
-    /** Inner class untuk menyimpan hasil perhitungan regresi */
+    // Inner class untuk menyimpan hasil regresi
     public class RegresiResult {
         public String equation;
         public List<int[]> basis;
@@ -44,8 +42,8 @@ public class RegresiController {
         public String[] variables;
     }
 
-    /** Inner class untuk menyimpan data yang dibaca dari file input */
-    public class FileData { 
+    // Inner class untuk menyimpan data yang dibaca dari file input
+    public class FileData {
         public Matrix M;      // variabel independen
         public Matrix b;      // variabel dependen
         public int degree;    // derajat polinomial
@@ -66,7 +64,6 @@ public class RegresiController {
 
         List<int[]> basis = mh.generateMonomials(M.colEff, degree);
         
-        // Buat nama variabel: x1, x2, x3, ...
         String[] vars = IntStream.range(1, M.colEff + 1)
                             .mapToObj(i -> "x" + i)
                             .toArray(String[]::new);
@@ -83,11 +80,13 @@ public class RegresiController {
         return result;
     }
 
+    // Metode untuk melakukan prediksi menggunakan model regresi yang sudah dihitung
     public double predict(RegresiResult result, double[] x) {
         System.out.println("Tahap 4: Melakukan Prediksi untuk input: " + Arrays.toString(x));
         return regresiModel.predict(result.coefficients, result.basis, x);
     }
     
+    // Metode untuk membangun string persamaan dari koefisien dan basis monomial
     public String buildEquation(double[] coeffs, List<int[]> basis, String[] vars) {
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < coeffs.length; i++) {
@@ -100,7 +99,7 @@ public class RegresiController {
                 if (c < 0) sb.append("-");
             }
 
-            sb.append(String.format("%.3f", Math.abs(c))); // Akurasi 4 angka di persamaan
+            sb.append(String.format("%.3f", Math.abs(c))); 
 
             int[] exp = basis.get(i);
             boolean isConstant = true;
@@ -111,9 +110,7 @@ public class RegresiController {
                     if (exp[j] > 1) sb.append("^").append(exp[j]);
                 }
             }
-            // Jika hanya koefisien konstan, tidak perlu "*x"
             if (i == 0 && isConstant && sb.length() > 0) {
-                // Jangan lakukan apa-apa, biarkan hanya angka
             }
         }
         return sb.toString();

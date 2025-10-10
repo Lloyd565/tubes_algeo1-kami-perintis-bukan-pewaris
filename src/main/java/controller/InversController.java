@@ -8,13 +8,11 @@ public class InversController {
         AdjointMatrix adjointMatrix = new AdjointMatrix();
         AugmentedMethod augmentedMethod = new AugmentedMethod();
         Determinan cariDeterminan = new Determinan();
-        //Periksa apakah matriks bisa di-inverse atau tidak
         if (cariDeterminan.determinanOBE(matrix) == 0 || cariDeterminan.cofactorExpansion(matrix) == 0) {
             System.out.println("Matriks tidak memiliki invers karena determinannya nol.");
             return null;
         }
         
-        // Pilih metode berdasarkan input pengguna
         if (method.equals("Adjoint")) {
             return adjointMatrix.inverseMatrix(matrix);
         } else if (method.equals("Gauss-Jordan")) {

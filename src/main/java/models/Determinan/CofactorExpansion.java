@@ -2,6 +2,7 @@ package models.Determinan;
 import datatypes.Matrix;
 
 public class CofactorExpansion {
+    // Mendapatkan minor dengan menghilangkan baris dan kolom tertentu
     public Matrix getMinor (Matrix m, int row, int col){
         System.out.println("-> Membuat Minor Matriks dengan menghilangkan Baris ke-" + (row + 1) + " dan Kolom ke-" + (col + 1));
         Matrix minor = new Matrix (m.rowEff - 1, m.colEff - 1) ;
@@ -16,10 +17,9 @@ public class CofactorExpansion {
             }
             r++ ;
         }
-        // Implementasi loop penambahan nilai ke minor tetap dilakukan di background
         return minor ;
     }
-
+    // Menghitung kofaktor untuk elemen di baris dan kolom tertentu
     public Double cofactorOne (Matrix m, int row, int col){
         if (m.rowEff == 1 && m.colEff == 1){
             System.out.printf("-> Basis Rekursi tercapai. Matriks 1x1, Det Minor adalah %.3f.\n", m.matrix[0][0]);
@@ -41,7 +41,7 @@ public class CofactorExpansion {
         }
     }
     
-
+    // Menghitung matriks kofaktor lengkap
     public Matrix cofactorMatrix (Matrix m){
         Matrix cofactor = new Matrix (m.rowEff, m.colEff) ;
         for (int i = 0 ; i < m.rowEff ; i++){

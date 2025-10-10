@@ -3,7 +3,7 @@ package helpers;
 import datatypes.*;
 public class RankHelper {
     Operators op = new Operators();
-
+    // Fungsi untuk menghitung rank matriks
     public int rank(Matrix M) {
         Matrix mat = op.copyMatrix(M);
         int rank = 0;
