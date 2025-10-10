@@ -59,11 +59,15 @@ public class SPLController {
 
             switch (method) {
                 case 1: // Gauss
-                    sol = gauss.gaussMethod(augmented);
+                    // Tetap panggil gaussMethod yang mengembalikan double[]
+                    sol = gauss.gaussMethod(augmented); 
                     break;
 
                 case 2: // Gauss-Jordan
-                    Matrix reduced = gj.gaussJordanMethod(augmented);
+                    // Gunakan Gauss-Jordan untuk mendapatkan RREF
+                    Matrix reduced = gj.gaussJordanMethod(augmented); 
+                    
+                    // Ekstraksi solusi dari RREF (Kolom terakhir)
                     int n = reduced.rowEff;
                     sol = new double[n];
                     for (int i = 0; i < n; i++) {

@@ -57,7 +57,6 @@ public class Polinomial {
             System.out.printf("-> Menambahkan Term c%d (%.3f) * (%.3f)^%d = %.3f\n", i, coefficients[i], predictX, i, term);
             result += term;
         }
-        
         System.out.printf("Hasil Prediksi Y untuk X = %.3f adalah: %.3f\n", predictX, result);
         System.out.println("==================================================");
 

@@ -222,8 +222,8 @@ public class CalculationPresenter {
             }
         }).start();
     }
-    
-    // BARU: Tambahkan handler untuk tombol lihat log
+
+    // Handler untuk tombol lihat log
     public void handleShowLog() {
         Platform.runLater(() -> {
             view.showLogWindow();
@@ -264,7 +264,7 @@ public class CalculationPresenter {
         
         Matrix inputMatrix = createInputMatrix(data, rowEff, colEff, selectedOperation);
         
-        // RE-INITIALIZE CONTROLLER: Memperbaiki masalah state model/log
+        // Reassign controllerMatrix jika perlu
         if (selectedOperation.equals("Determinan") || selectedOperation.equals("Invers")) {
             MatrixModel model = new MatrixModel(rowEff, colEff);
             model.setMatrixData(data); 
@@ -300,9 +300,6 @@ public class CalculationPresenter {
     //Fungsi yang menerima inputan matrix
     private Matrix createInputMatrix(double[][] data, int rowEff, int colEff, String selectedOperation) throws IllegalArgumentException {
         if (selectedOperation.equals("Regresi")) return null;
-        // if (selectedOperation.equals("SPL") && colEff != rowEff + 1) {
-        //     throw new IllegalArgumentException("Matriks Augmentasi SPL harus berukuran N x (N+1).");
-        // }
         Matrix inputMatrix = new Matrix(rowEff, colEff);
         inputMatrix.matrix = data;
         return inputMatrix;
@@ -356,6 +353,7 @@ public class CalculationPresenter {
         if (colEff != 2) {
             Platform.runLater(() -> view.showErrorDialog("Error Dimensi", "Interpolasi memerlukan matriks N x 2 (X dan Y).")); return;
         }
+
         final double predictX; 
         if (!selectedMethod.equals("Bezier")) { 
             String xInputText = view.getPredictXInputText().trim();
@@ -375,7 +373,21 @@ public class CalculationPresenter {
             lastResult = "Titik Kontrol Bezier:\n" + formatMatrix(interpolasiResult.matrix);
         } else {
             double predictedY = interpolasiResult.matrix[0][1];
-            lastResult = "Koefisien Polinomial:\n" + formatMatrix(interpolasiResult.matrix) + 
+            // Domain Interpolasi
+            double xMin = Arrays.stream(inputMatrix.matrix).mapToDouble(row -> row[0]).min().orElse(Double.NaN);
+            double xMax = Arrays.stream(inputMatrix.matrix).mapToDouble(row -> row[0]).max().orElse(Double.NaN);
+            if (predictX < xMin || predictX > xMax) {
+                throw new IllegalArgumentException("Nilai X prediksi berada di luar domain interpolasi [" + xMin + ", " + xMax + "].");
+            }
+            else {
+                System.out.println("Nilai X prediksi berada dalam domain interpolasi [" + xMin + ", " + xMax + "].");
+            }
+            // String Domain Interpolasi
+            String domain = "[" + xMin + ", " + xMax + "]";
+            String persamaan = interpolasiController.createPolynomialEquationString(interpolasiController.getKoefList(inputMatrix));
+            lastResult = "Titik Sampel:\n" + formatMatrix(inputMatrix.matrix) + 
+                            "\n\nDomain Interpolasi= " + domain +
+                            "\n\nPersamaan Polinomial:\n" + persamaan +
                             "\n\nPrediksi untuk X = " + predictX + ": Y = " + String.format("%.3f", predictedY);
         }
 
@@ -496,6 +508,7 @@ public class CalculationPresenter {
         });
     }
 
+    //Fungsi yang membuat grid baru khusus SPL
     private GridPane createSPLResultGrid(SPLSolution splResult, String selectedMethod) {
         GridPane splResultGrid = new GridPane();
         
@@ -548,10 +561,11 @@ public class CalculationPresenter {
         int numRows = rows.length; int numCols = -1;
         double[][] matrixData = new double[numRows][];
 
+        // Parsing setiap baris
         for (int i = 0; i < numRows; i++) {
-            String[] elements = rows[i].trim().split("\\s+");
-            elements = java.util.Arrays.stream(elements).filter(s -> !s.isEmpty()).toArray(String[]::new);
-
+            // Membersihkan whitespace di awal/akhir dan mengganti whitespace berturut-turut dengan spasi tunggal
+            String lineClean = rows[i].trim().replaceAll("\\s+", " ");
+            String[] elements = lineClean.split(" ");
             if (numCols == -1) {
                 numCols = elements.length;
                 if (numCols == 0) throw new IllegalArgumentException("Baris pertama kosong. Matriks tidak valid.");
@@ -572,7 +586,7 @@ public class CalculationPresenter {
         }
         return matrixData;
     }
-
+    // Fungsi yang mengubah text menjadi array X untuk regresi
     private double[] parseRegressionPredictX(String predictXRegresiText, int numVarX) throws NumberFormatException, IllegalArgumentException {
         if (predictXRegresiText.isEmpty()) return null;
         

@@ -299,7 +299,7 @@ public class MainLayout {
             }
         }
         
-        // 3. Kontrol Visibilitas Input
+        //Kontrol Visibilitas Input
         degreeInput.setVisible(isRegresi); degreeInput.setManaged(isRegresi);
         degreeLabel.setVisible(isRegresi); degreeLabel.setManaged(isRegresi);
 
